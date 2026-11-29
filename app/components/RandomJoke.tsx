@@ -7,21 +7,33 @@ import { JokeActions } from "./JokeActions";
 
 export function RandomJoke({ jokes }: { jokes: Joke[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [seenIndexes, setSeenIndexes] = useState<number[]>([]);
 
   useEffect(() => {
     const today = new Date();
     const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
-    setActiveIndex(((dayNumber % jokes.length) + jokes.length) % jokes.length);
+    const todaysIndex = ((dayNumber % jokes.length) + jokes.length) % jokes.length;
+    setActiveIndex(todaysIndex);
+    setSeenIndexes([todaysIndex]);
   }, [jokes.length]);
 
   const joke = jokes[activeIndex] ?? jokes[0];
 
   function showAnother() {
     if (jokes.length < 2) return;
-    setActiveIndex((current) => {
-      const step = 1 + Math.floor(Math.random() * (jokes.length - 1));
-      return (current + step) % jokes.length;
-    });
+
+    const unseenIndexes = jokes
+      .map((_, index) => index)
+      .filter((index) => index !== activeIndex && !seenIndexes.includes(index));
+    const candidates = unseenIndexes.length
+      ? unseenIndexes
+      : jokes.map((_, index) => index).filter((index) => index !== activeIndex);
+    const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
+
+    setActiveIndex(nextIndex);
+    setSeenIndexes((current) =>
+      unseenIndexes.length ? [...current, nextIndex] : [activeIndex, nextIndex],
+    );
   }
 
   return (
@@ -43,6 +55,7 @@ export function RandomJoke({ jokes }: { jokes: Joke[] }) {
           </button>
         </div>
       </div>
+      <p className="repeat-note">No repeats until you’ve seen every joke in this run.</p>
     </article>
   );
 }
