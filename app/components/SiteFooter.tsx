@@ -14,7 +14,7 @@ export function SiteFooter() {
           <a href="/#topics">Topics</a>
           <a href="/#about">About JokeZap</a>
         </div>
-        <span className="copyright">© {new Date().getFullYear()} JokeZap</span>
+        <span className="copyright">© JokeZap</span>
       </div>
     </footer>
   );
