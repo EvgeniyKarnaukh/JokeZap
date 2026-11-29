@@ -93,6 +93,7 @@ button { color: inherit; }
 .another-button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); cursor: pointer; font-size: 12px; font-weight: 700; transition: background .18s ease, border-color .18s ease; }
 .another-button:hover { background: var(--zap); border-color: var(--zap); }
 .another-button span { font-size: 17px; }
+.repeat-note { position: relative; z-index: 1; margin: 12px 0 0; color: #868980; font-size: 11px; }
 
 .topics-section { padding-top: 85px; padding-bottom: 88px; }
 .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
