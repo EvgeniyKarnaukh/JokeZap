@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { JokeTile } from "./components/JokeTile";
 import { RandomJoke } from "./components/RandomJoke";
 import { SearchForm } from "./components/SearchForm";
 import { categories, jokes } from "../lib/jokes";
+
+export const metadata: Metadata = {
+  title: "Quick, clean jokes for every mood",
+  description: "Take a quick break with short, clean jokes about work, technology, animals, food, and everyday life.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   const freshPicks = jokes.filter((joke) => joke.slug !== "calendar-has-a-day-off").slice(0, 3);

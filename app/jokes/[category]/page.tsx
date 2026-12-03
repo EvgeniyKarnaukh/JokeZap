@@ -17,6 +17,13 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: `${category.name} jokes`,
     description: `${category.description} Browse the ${category.name.toLowerCase()} jokes collection on JokeZap.`,
+    alternates: { canonical: `/jokes/${category.slug}` },
+    openGraph: {
+      type: "website",
+      title: `${category.name} jokes | JokeZap`,
+      description: `${category.description} Find a quick ${category.name.toLowerCase()} joke to share.`,
+      url: `/jokes/${category.slug}`,
+    },
   };
 }
 

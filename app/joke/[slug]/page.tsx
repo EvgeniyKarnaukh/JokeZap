@@ -15,10 +15,13 @@ export async function generateMetadata({ params }: JokePageProps): Promise<Metad
   const { slug } = await params;
   const joke = getJoke(slug);
   if (!joke) return { title: "Joke not found" };
+  const canonicalPath = `/joke/${joke.slug}`;
+  const description = `${joke.setup} ${joke.punchline}`;
   return {
-    title: `${joke.setup} | JokeZap`,
-    description: joke.punchline,
-    openGraph: { title: joke.setup, description: joke.punchline, type: "article" },
+    title: joke.setup,
+    description,
+    alternates: { canonical: canonicalPath },
+    openGraph: { title: joke.setup, description, type: "article", url: canonicalPath },
   };
 }
 

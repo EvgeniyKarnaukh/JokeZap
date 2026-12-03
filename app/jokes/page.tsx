@@ -7,6 +7,7 @@ import { categories, jokes } from "../../lib/jokes";
 export const metadata: Metadata = {
   title: "Browse all jokes",
   description: "Browse JokeZap’s growing collection of short, clean jokes by topic.",
+  alternates: { canonical: "/jokes" },
 };
 
 export default function AllJokesPage() {

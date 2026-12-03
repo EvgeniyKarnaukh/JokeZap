@@ -1,22 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Joke } from "../../lib/jokes";
 import { JokeActions } from "./JokeActions";
 
+function subscribeToUtcDay(callback: () => void) {
+  const timer = setInterval(callback, 60 * 60 * 1000);
+  return () => clearInterval(timer);
+}
+
+function getDailyIndex(length: number) {
+  if (length === 0) return 0;
+  const today = new Date();
+  const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
+  return ((dayNumber % length) + length) % length;
+}
+
 export function RandomJoke({ jokes }: { jokes: Joke[] }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const dailyIndex = useSyncExternalStore(
+    subscribeToUtcDay,
+    () => getDailyIndex(jokes.length),
+    () => 0,
+  );
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [seenIndexes, setSeenIndexes] = useState<number[]>([]);
-
-  useEffect(() => {
-    const today = new Date();
-    const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
-    const todaysIndex = ((dayNumber % jokes.length) + jokes.length) % jokes.length;
-    setActiveIndex(todaysIndex);
-    setSeenIndexes([todaysIndex]);
-  }, [jokes.length]);
-
+  const activeIndex = selectedIndex ?? dailyIndex;
   const joke = jokes[activeIndex] ?? jokes[0];
 
   function showAnother() {
@@ -30,10 +39,11 @@ export function RandomJoke({ jokes }: { jokes: Joke[] }) {
       : jokes.map((_, index) => index).filter((index) => index !== activeIndex);
     const nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
 
-    setActiveIndex(nextIndex);
-    setSeenIndexes((current) =>
-      unseenIndexes.length ? [...current, nextIndex] : [activeIndex, nextIndex],
-    );
+    setSelectedIndex(nextIndex);
+    setSeenIndexes((current) => {
+      const currentAndSeen = current.includes(activeIndex) ? current : [...current, activeIndex];
+      return unseenIndexes.length ? [...currentAndSeen, nextIndex] : [activeIndex, nextIndex];
+    });
   }
 
   return (
