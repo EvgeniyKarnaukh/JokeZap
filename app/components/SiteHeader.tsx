@@ -8,8 +8,8 @@ export function SiteHeader() {
         <Brand />
         <nav className="main-nav" aria-label="Main navigation">
           <Link href="/jokes">All jokes</Link>
-          <a href="/#topics">Topics</a>
-          <a href="/#about">About</a>
+          <Link href="/#topics">Topics</Link>
+          <Link href="/#about">About</Link>
         </nav>
         <Link className="header-button" href="/jokes">
           Find a joke <span aria-hidden="true">↗</span>
