@@ -3,7 +3,7 @@
 English first, modular architecture, future languages. No per-joke images. Domain,
 email providers, Telegram and WhatsApp do not block core development.
 
-## 1. Publication queue (this change)
+## 1. Publication queue — deployed
 - Supabase tables with `joke_` prefix, English locale and translation grouping.
 - Per-joke keywords and rating aggregates; no demographic/profession columns.
 - Thematic audiences are expressed through curated collections, not extra fields.
@@ -12,10 +12,15 @@ email providers, Telegram and WhatsApp do not block core development.
 - Pause, batch count, next UTC publication time and interval.
 - Atomic scheduler endpoint; protected with CRON_SECRET.
 - SQL import workflow, duplicate protection, public pages read published rows only.
-- Remaining activation: apply SQL, approve admin email, configure scheduler, live smoke test.
+- Owner confirmed migration, admin login, queue creation/editing work.
+- Still pending: configure the scheduler; keep publishing paused until explicitly activated.
 
-## 2. Reader experience
-- Text-first infinite feed with crawlable pagination; newest/popular sort.
+## 2. Reader experience — this change
+- Text-first infinite feed on home, all jokes, categories and search, 12 jokes per page.
+- Crawlable numbered pages and ordinary next/previous links; automatic loading is progressive enhancement.
+- Newest / Top rated sorting from stored scores; confidence-aware ranking comes with the voting module.
+- Keyword search and direct per-joke lookups no longer read only the newest 1,000 records.
+- Empty collections, unavailable database, load-more retry and duplicate protection.
 - Category and collection templates, joke detail pages and search.
 - Reusable components, central locale configuration; no empty language switcher.
 
@@ -56,5 +61,5 @@ policy. None block modules 1–3. Initial publication is PAUSED; owner controls 
 
 ## Integration boundaries
 `lib/queue`: publication data, authorization, validation and scheduling.
-Public pages read through `lib/queue/public.ts` using public credentials and RLS.
+Public pages read through `lib/feed/read.ts` using public credentials and RLS.
 Future ratings, analytics and delivery adapters should remain separate modules.

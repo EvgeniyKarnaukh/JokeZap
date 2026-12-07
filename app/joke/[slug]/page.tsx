@@ -5,17 +5,17 @@ import { JokeActions } from "../../components/JokeActions";
 import { JokeTile } from "../../components/JokeTile";
 import { categoryName } from "../../../lib/jokes";
 
-import { publishedJokes } from "../../../lib/queue/public";
+import { readJoke, readFeed } from "../../../lib/feed/read";
 
 type JokePageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: JokePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const jokes = await publishedJokes();
-  const joke = jokes.find(item => item.slug === slug);
+  const joke = await readJoke(slug);
   if (!joke) return { title: "Joke not found" };
   return {
-    title: `${joke.setup} | JokeZap`,
+    title: joke.setup,
+    alternates: { canonical: new URL(`/joke/${slug}`, process.env.NEXT_PUBLIC_SITE_URL || "https://jokezap.vercel.app").toString() },
     description: joke.punchline,
     openGraph: { title: joke.setup, description: joke.punchline, type: "article" },
   };
@@ -23,10 +23,9 @@ export async function generateMetadata({ params }: JokePageProps): Promise<Metad
 
 export default async function SingleJokePage({ params }: JokePageProps) {
   const { slug } = await params;
-  const jokes = await publishedJokes();
-  const joke = jokes.find(item => item.slug === slug);
+  const joke = await readJoke(slug);
   if (!joke) notFound();
-  const related = jokes.filter((item) => item.category === joke.category && item.slug !== joke.slug).slice(0, 2);
+  const related = (await readFeed({ page: 1, sort: "newest", category: joke.category })).items.filter(item => item.slug !== joke.slug).slice(0, 2);
 
   return (
     <main className="page-width single-page">

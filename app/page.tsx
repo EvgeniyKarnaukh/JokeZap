@@ -1,106 +1,20 @@
-import Link from "next/link";
-import { JokeTile } from "./components/JokeTile";
-import { RandomJoke } from "./components/RandomJoke";
-import { SearchForm } from "./components/SearchForm";
-import { categories } from "../lib/jokes";
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { FeedSection } from './components/FeedSection';
+import { categories } from '../lib/jokes';
+import { canonicalPage, pageOptions, type SearchValues } from '../lib/feed/pages';
 
-import { publishedJokes } from "../lib/queue/public";
-
-export default async function Home() {
-  const jokes = await publishedJokes();
-  const freshPicks = jokes.filter((joke) => joke.slug !== "calendar-has-a-day-off").slice(0, 3);
-
-  return (
-    <main>
-      <section className="hero page-width">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" /> YOUR DAILY MOOD BOOST</p>
-          <h1>A little laugh<br />goes a <span>long way.</span></h1>
-          <p className="hero-description">
-            Good jokes, zero scrolling forever. Find a quick laugh for your coffee break, your group chat, or just because.
-          </p>
-          <div className="hero-ctas">
-            <Link href="#daily-joke" className="button button-dark">Give me a laugh <span aria-hidden="true">↘</span></Link>
-            <Link href="/jokes" className="button button-quiet">Browse all jokes</Link>
-          </div>
-          <div className="hero-note"><span aria-hidden="true">✳</span> Free to read. Better than another scroll.</div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sticker"><span className="sticker-bolt">↯</span><span>GOOD<br />VIBES<br />ONLY</span></div>
-          <div className="art-spark spark-one">✳</div>
-          <div className="art-spark spark-two">✦</div>
-          <div className="art-caption">Small joke.<br />Big reset.</div>
-        </div>
-      </section>
-
-      <section className="daily-section" id="daily-joke">
-        <div className="page-width">
-          <div className="section-heading daily-heading">
-            <div>
-              <p className="eyebrow">THE DAILY ZAP</p>
-              <h2>Here’s your laugh.</h2>
-            </div>
-            <p className="section-aside">One good joke can turn the whole day around.</p>
-          </div>
-          <RandomJoke jokes={jokes} />
-        </div>
-      </section>
-
-      <section className="topics-section page-width" id="topics">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">PICK YOUR FLAVOUR</p>
-            <h2>What are we laughing at?</h2>
-          </div>
-          <Link className="text-link" href="/jokes">All topics <span aria-hidden="true">↗</span></Link>
-        </div>
-        <div className="topic-grid">
-          {categories.map((category, index) => (
-            <Link className={`topic-card topic-card-${(index % 3) + 1}`} href={`/jokes/${category.slug}`} key={category.slug}>
-              <span className="topic-mark" aria-hidden="true">{category.mark}</span>
-              <span className="topic-info"><strong>{category.name}</strong><small>{category.description}</small></span>
-              <span className="topic-arrow" aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="fresh-section">
-        <div className="page-width">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">FRESH FROM THE JOKE SHELF</p>
-              <h2>Keep the good mood going.</h2>
-            </div>
-            <Link className="text-link" href="/jokes">See the whole collection <span aria-hidden="true">↗</span></Link>
-          </div>
-          <div className="joke-grid">
-            {freshPicks.map((joke, index) => <JokeTile joke={joke} index={index} key={joke.slug} />)}
-          </div>
-        </div>
-      </section>
-
-      <section className="search-section page-width">
-        <div className="search-copy">
-          <p className="eyebrow">GOT A TOPIC IN MIND?</p>
-          <h2>Find your kind<br />of funny.</h2>
-          <p>Search by topic, or just see where the punchline takes you.</p>
-        </div>
-        <SearchForm />
-      </section>
-
-      <section className="about-strip" id="about">
-        <div className="page-width about-inner">
-          <div className="about-spark" aria-hidden="true">✳</div>
-          <div>
-            <p className="eyebrow">A LITTLE JOY, ON PURPOSE</p>
-            <h2>The world could use<br />one more good joke.</h2>
-          </div>
-          <p className="about-copy">JokeZap is building a bright little corner of the internet: quick laughs, thoughtful picks, and new jokes across every kind of day.</p>
-        </div>
-      </section>
-    </main>
-  );
+type Props = { searchParams: Promise<SearchValues> };
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const options = pageOptions(await searchParams);
+  return { robots: options.sort === 'popular' ? { index: false, follow: true } : undefined, title: options.page > 1 ? `Latest jokes — Page ${options.page}` : 'JokeZap — Find your kind of funny', alternates: { canonical: canonicalPage('/', options.page, options.sort) }, description: 'Good jokes, thoughtfully picked. Read the latest, explore a topic, and share a laugh.' };
+}
+export default async function Home({ searchParams }: Props) {
+  const options = pageOptions(await searchParams);
+  return <main className="page-width feed-page">
+    <header className="reading-intro"><p className="eyebrow">A LITTLE LAUGH GOES A LONG WAY</p><h1>Find your kind<br />of funny.</h1><p className="feed-description">Good jokes. Thoughtfully picked. Yours to share.</p></header>
+    <nav className="filter-links" id="topics" aria-label="Joke categories"><Link className="filter-pill is-active" href="/">All jokes</Link>{categories.map(category => <Link prefetch={false} className="filter-pill" href={`/jokes/${category.slug}`} key={category.slug}>{category.name}</Link>)}</nav>
+    <FeedSection options={options} base="/" />
+    <section className="reading-about" id="about"><h2>A good laugh belongs to everyone.</h2><p>JokeZap is a growing collection of carefully chosen jokes. Find a topic you enjoy, read at your own pace, and pass a favourite to a friend.</p></section>
+  </main>;
 }

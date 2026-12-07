@@ -11,7 +11,6 @@ type JokeActionsProps = {
 
 export function JokeActions({ setup, punchline, slug, compact = false }: JokeActionsProps) {
   const [copied, setCopied] = useState(false);
-  const [liked, setLiked] = useState(false);
 
   async function shareJoke() {
     const text = `${setup}\n${punchline}`;
@@ -21,8 +20,8 @@ export function JokeActions({ setup, punchline, slug, compact = false }: JokeAct
       try {
         await navigator.share({ title: "A joke from JokeZap", text, url });
         return;
-      } catch {
-        // A cancelled share is a normal user action.
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
 
@@ -37,16 +36,6 @@ export function JokeActions({ setup, punchline, slug, compact = false }: JokeAct
 
   return (
     <div className={`joke-actions${compact ? " joke-actions-compact" : ""}`}>
-      <button
-        type="button"
-        className={`action-button like-button${liked ? " is-liked" : ""}`}
-        onClick={() => setLiked((value) => !value)}
-        aria-pressed={liked}
-        aria-label={liked ? "Remove laugh" : "This joke made me laugh"}
-      >
-        <span aria-hidden="true">{liked ? "♥" : "♡"}</span>
-        {!compact && <span>{liked ? "Nice one" : "Made me laugh"}</span>}
-      </button>
       <button type="button" className="action-button" onClick={shareJoke}>
         <span aria-hidden="true">↗</span>
         {!compact && <span>{copied ? "Link copied" : "Share joke"}</span>}
