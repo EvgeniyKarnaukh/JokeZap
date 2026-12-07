@@ -16,7 +16,6 @@ export function ResetForm({ sent, error }: { sent: boolean; error: boolean }) {
       hash.get("type") === "recovery" ? (hash.get("access_token") ?? "") : "";
     history.replaceState(null, "", location.pathname + location.search);
     // The state synchronizes an external authentication callback once after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRecovery({ token, error: hash.has("error") });
   }, []);
   if (!recovery) return <p>Checking your recovery session…</p>;
