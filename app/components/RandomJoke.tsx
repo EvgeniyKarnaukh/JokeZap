@@ -1,21 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Joke } from "../../lib/jokes";
 import { JokeActions } from "./JokeActions";
 
-export function RandomJoke({ jokes }: { jokes: Joke[] }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [seenIndexes, setSeenIndexes] = useState<number[]>([]);
-
-  useEffect(() => {
-    const today = new Date();
-    const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
-    const todaysIndex = ((dayNumber % jokes.length) + jokes.length) % jokes.length;
-    setActiveIndex(todaysIndex);
-    setSeenIndexes([todaysIndex]);
-  }, [jokes.length]);
+export function RandomJoke({ jokes, initialIndex = 0 }: { jokes: Joke[]; initialIndex?: number }) {
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
+  const [seenIndexes, setSeenIndexes] = useState<number[]>([initialIndex]);
 
   const joke = jokes[activeIndex] ?? jokes[0];
 
@@ -35,6 +27,8 @@ export function RandomJoke({ jokes }: { jokes: Joke[] }) {
       unseenIndexes.length ? [...current, nextIndex] : [activeIndex, nextIndex],
     );
   }
+
+  if (!joke) return <p>New laughs are on the way. Check back soon.</p>;
 
   return (
     <article className="daily-card" aria-live="polite">

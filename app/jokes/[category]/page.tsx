@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JokeTile } from "../../components/JokeTile";
-import { categories, getCategory, getJokesForCategory } from "../../../lib/jokes";
+import { categories, getCategory } from "../../../lib/jokes";
+
+import { publishedJokes } from "../../../lib/queue/public";
 
 type CategoryPageProps = { params: Promise<{ category: string }> };
 
@@ -24,7 +26,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { category: slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
-  const categoryJokes = getJokesForCategory(slug);
+  const categoryJokes = (await publishedJokes()).filter(joke => joke.category === slug);
 
   return (
     <main className="page-width listing-page">

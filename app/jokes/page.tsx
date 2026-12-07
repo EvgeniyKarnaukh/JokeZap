@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JokeTile } from "../components/JokeTile";
 import { SearchForm } from "../components/SearchForm";
-import { categories, jokes } from "../../lib/jokes";
+import { categories } from "../../lib/jokes";
 
 export const metadata: Metadata = {
   title: "Browse all jokes",
   description: "Browse JokeZap’s growing collection of short, clean jokes by topic.",
 };
 
-export default function AllJokesPage() {
+import { publishedJokes } from "../../lib/queue/public";
+
+export default async function AllJokesPage() {
+  const jokes = await publishedJokes();
   return (
     <main className="page-width listing-page">
       <div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>All jokes</span></div>
