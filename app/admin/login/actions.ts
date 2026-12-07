@@ -14,9 +14,25 @@ export async function login(form: FormData) {
     method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }), cache: 'no-store',
   });
-  if (!response.ok) redirect('/admin/login?error=login');
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({})) as { error_code?: string; code?: string };
+    const code = String(failure.error_code ?? failure.code ?? 'unknown').slice(0, 80).replace(/[^a-zA-Z0-9_]/g, '');
+    console.warn('JokeZap admin sign-in rejected', { status: response.status, code });
+    redirect(failure.error_code === 'email_not_confirmed' ? '/admin/login?error=confirmation' : '/admin/login?error=login');
+  }
   const session = await response.json() as { access_token?: string; expires_in: number; user?: { email?: string; email_confirmed_at?: string } };
-  if (!session.access_token || !session.user?.email_confirmed_at || !session.user.email || !isAllowedAdmin(session.user.email)) redirect('/admin/login?error=login');
+  if (!session.access_token || !session.user?.email) {
+    console.warn('JokeZap admin sign-in rejected', { code: 'missing_session' });
+    redirect('/admin/login?error=session');
+  }
+  if (!session.user.email_confirmed_at) {
+    console.warn('JokeZap admin sign-in rejected', { code: 'email_not_confirmed' });
+    redirect('/admin/login?error=confirmation');
+  }
+  if (!isAllowedAdmin(session.user.email)) {
+    console.warn('JokeZap admin sign-in rejected', { code: 'admin_not_allowed' });
+    redirect('/admin/login?error=access');
+  }
   (await cookies()).set(adminCookie, session.access_token, {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/admin',
     maxAge: Math.min(session.expires_in, 3600),
