@@ -22,6 +22,7 @@ export function urlset(paths: string[]) {
 }
 export const corePaths = async () => [
   "/",
+  "/jokes",
   "/collections",
   "/privacy",
   "/terms",

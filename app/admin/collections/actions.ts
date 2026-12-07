@@ -34,8 +34,8 @@ export async function saveCollection(form: FormData) {
       status: form.get("published") === "on" ? "published" : "draft",
     };
     const entries = slugs.length
-      ? await queueRequest<{ id: string; status: string }[]>(
-          `joke_entries?slug=in.(${slugs.join(",")})&locale=eq.en&select=id,status&limit=1000`,
+      ? await queueRequest<{ id: string; slug: string; status: string }[]>(
+          `joke_entries?slug=in.(${slugs.join(",")})&locale=eq.en&select=id,slug,status&limit=1000`,
         )
       : [];
     if (
@@ -53,7 +53,7 @@ export async function saveCollection(form: FormData) {
       await queueRequest(`joke_collections?id=eq.${id}`, "PATCH", data);
     await queueRequest("rpc/joke_replace_collection", "POST", {
       p_id: id,
-      p_entries: entries.map((e) => e.id),
+      p_entries: slugs.map((slug) => entries.find((entry) => entry.slug === slug)!.id),
     });
   } catch {
     redirect("/admin/collections?error=save");
