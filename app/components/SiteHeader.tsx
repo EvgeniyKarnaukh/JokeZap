@@ -9,7 +9,8 @@ export function SiteHeader() {
         <nav className="main-nav" aria-label="Main navigation">
           <Link href="/jokes">All jokes</Link>
           <Link href="/#topics">Topics</Link>
-          <Link href="/#about">About</Link>
+          <Link href="/collections">Collections</Link>
+          <Link href="/account">Account</Link>
         </nav>
         <Link className="header-button" href="/jokes">
           Find a joke <span aria-hidden="true">↗</span>
