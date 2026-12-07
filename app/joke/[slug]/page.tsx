@@ -3,17 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JokeActions } from "../../components/JokeActions";
 import { JokeTile } from "../../components/JokeTile";
-import { categoryName, getJoke, jokes } from "../../../lib/jokes";
+import { categoryName } from "../../../lib/jokes";
+
+import { publishedJokes } from "../../../lib/queue/public";
 
 type JokePageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return jokes.map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: JokePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const joke = getJoke(slug);
+  const jokes = await publishedJokes();
+  const joke = jokes.find(item => item.slug === slug);
   if (!joke) return { title: "Joke not found" };
   return {
     title: `${joke.setup} | JokeZap`,
@@ -24,7 +23,8 @@ export async function generateMetadata({ params }: JokePageProps): Promise<Metad
 
 export default async function SingleJokePage({ params }: JokePageProps) {
   const { slug } = await params;
-  const joke = getJoke(slug);
+  const jokes = await publishedJokes();
+  const joke = jokes.find(item => item.slug === slug);
   if (!joke) notFound();
   const related = jokes.filter((item) => item.category === joke.category && item.slug !== joke.slug).slice(0, 2);
 

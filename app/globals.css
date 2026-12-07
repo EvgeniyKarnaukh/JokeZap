@@ -263,3 +263,25 @@ button { color: inherit; }
   .main-nav a:first-child { display: none; }
   .topic-grid { grid-template-columns: 1fr; }
 }
+
+/* Queue module: scoped styles, English interface, no decoration without purpose. */
+.admin-page { max-width: 860px; padding-block: 48px; }
+.admin-page h1 { font-size: clamp(30px, 5vw, 46px); letter-spacing: -1.5px; margin: 0; }
+.admin-heading, .admin-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.admin-panel { border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-block: 24px; }
+.admin-panel h2 { margin-top: 0; }
+.admin-fields { display: grid; gap: 16px; }
+.admin-fields label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.admin-fields input, .admin-fields textarea, .admin-fields select { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #aeb3a6; border-radius: 8px; background: white; color: var(--ink); }
+.admin-fields textarea { resize: vertical; }
+.admin-fields .admin-checkbox { display: flex; align-items: center; }
+.admin-checkbox input { width: auto; }
+.admin-fields button { justify-self: start; }
+.admin-page button { cursor: pointer; }
+.admin-page button:disabled { opacity: .4; cursor: default; }
+.admin-page button:focus-visible, .admin-page summary:focus-visible { outline: 3px solid #729908; outline-offset: 3px; }
+.admin-controls button { border: 1px solid var(--line); background: var(--paper); padding: 8px 12px; border-radius: 8px; margin: 0 8px 8px 0; }
+.admin-queue { list-style: none; padding: 0; }
+.admin-joke { font-weight: 650; font-size: 20px; white-space: pre-wrap; }
+.admin-panel details { margin-top: 16px; }
+.admin-panel summary { cursor: pointer; margin-bottom: 16px; }

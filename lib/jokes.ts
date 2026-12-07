@@ -11,6 +11,9 @@ export type Joke = {
   punchline: string;
   category: string;
   featured?: boolean;
+  keywords?: string[];
+  rating?: number;
+  vote_count?: number;
 };
 
 export const categories: JokeCategory[] = [

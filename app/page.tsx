@@ -2,9 +2,12 @@ import Link from "next/link";
 import { JokeTile } from "./components/JokeTile";
 import { RandomJoke } from "./components/RandomJoke";
 import { SearchForm } from "./components/SearchForm";
-import { categories, jokes } from "../lib/jokes";
+import { categories } from "../lib/jokes";
 
-export default function Home() {
+import { publishedJokes } from "../lib/queue/public";
+
+export default async function Home() {
+  const jokes = await publishedJokes();
   const freshPicks = jokes.filter((joke) => joke.slug !== "calendar-has-a-day-off").slice(0, 3);
 
   return (

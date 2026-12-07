@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { JokeTile } from "../components/JokeTile";
 import { SearchForm } from "../components/SearchForm";
-import { jokes } from "../../lib/jokes";
+import { publishedJokes } from "../../lib/queue/public";
 
 export const metadata: Metadata = { title: "Search jokes", robots: { index: false, follow: true } };
 
@@ -24,10 +24,11 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
 
 async function SearchResults({ searchParams }: SearchPageProps) {
   const { q: rawQuery } = await searchParams;
+  const jokes = await publishedJokes();
   const q = Array.isArray(rawQuery) ? rawQuery[0] ?? "" : rawQuery ?? "";
   const query = q.trim().toLowerCase();
   const matches = query
-    ? jokes.filter((joke) => `${joke.setup} ${joke.punchline} ${joke.category}`.toLowerCase().includes(query))
+    ? jokes.filter((joke) => `${joke.setup} ${joke.punchline} ${joke.category} ${(joke.keywords ?? []).join(" ")}`.toLowerCase().includes(query))
     : [];
 
   return (
