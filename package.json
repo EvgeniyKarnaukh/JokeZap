@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:queue": "node --test tests/queue.mjs"
+    "test:queue": "node --test tests/queue.mjs",
+    "test:feed": "node --test tests/feed-model.mjs tests/feed-http.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

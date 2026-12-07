@@ -285,3 +285,30 @@ button { color: inherit; }
 .admin-joke { font-weight: 650; font-size: 20px; white-space: pre-wrap; }
 .admin-panel details { margin-top: 16px; }
 .admin-panel summary { cursor: pointer; margin-bottom: 16px; }
+
+/* Reader module: text is the focus; category, score and sharing support it. */
+.feed-page { max-width: 800px; padding-block: 36px 64px; }
+.feed-page h1 { margin: 0 0 14px; font-size: clamp(36px, 6vw, 58px); letter-spacing: -2px; line-height: 1.08; }
+.reading-intro { padding-block: 24px; }
+.feed-description { color: var(--muted); font-size: 17px; max-width: 560px; }
+.feed-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); padding-block: 20px; font-size: 13px; color: var(--muted); }
+.feed-sorts { display: flex; gap: 20px; }
+.feed-sorts a { padding-block: 8px; }
+.feed-sorts a[aria-current] { color: var(--ink); font-weight: 750; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: #789c0b; }
+.reading-joke { padding-block: 32px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.reading-category { color: var(--muted); font-size: 12px; font-weight: 650; }
+.reading-setup, .reading-punchline { font-size: clamp(19px, 2.4vw, 23px); line-height: 1.65; white-space: pre-wrap; }
+.reading-setup { margin: 14px 0 8px; }
+.reading-punchline { margin: 8px 0 20px; font-weight: 600; }
+.reading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.reading-rating, .reading-permalink { font-size: 12px; color: var(--muted); }
+.reading-permalink { margin-left: auto; }
+.reading-actions .action-button { min-height: 44px; }
+.feed-progress { min-height: 24px; color: var(--muted); font-size: 14px; }
+.feed-pagination { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; padding-block: 20px; }
+.feed-pagination a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.feed-pagination a[aria-disabled=true] { opacity: .5; }
+.feed-empty { padding-block: 32px; }
+.reading-about { border-top: 1px solid var(--line); padding-top: 36px; margin-top: 36px; color: var(--muted); }
+.reading-about h2 { color: var(--ink); font-size: 21px; }
+@media (max-width: 600px) { .feed-page { width: calc(100% - 36px); } .reading-joke { padding-block: 24px; } .feed-toolbar { gap: 8px; } }

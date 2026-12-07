@@ -33,8 +33,8 @@ on conflict (locale, slug) do nothing;
 
 Defaults insert into the queue, not the public feed. Preserve slug and ID on edits.
 The UI currently exposes existing category slugs; category management comes later.
-The queue UI shows the first 200 entries; public collection reads the newest 1,000.
-Pagination/infinite scrolling is a separate planned module, not implemented here.
+The queue UI shows the first 200 entries. The public feed loads 12 jokes per page
+through lib/feed; ordinary pagination works without JavaScript.
 
 ## Operational behavior
 
@@ -44,7 +44,7 @@ Pagination/infinite scrolling is a separate planned module, not implemented here
 - Removal retains a `deleted` record; nothing is permanently erased by this module.
 - Public reads use RLS; drafts/settings are inaccessible through public credentials.
 - With no database environment variables, existing sample content remains available.
-  A configured but unavailable database returns an empty collection, not sample data.
+  A configured but unavailable database shows an error with a retry link, not sample data.
 - Every record has a locale and translation group; UI is English only today.
 - Admin uses shared Supabase Auth, but its email allowlist is scoped to JokeZap.
 
