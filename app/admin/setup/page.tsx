@@ -1,0 +1,74 @@
+import { requireAdmin } from "../../../lib/queue/auth";
+import { modulesReady } from "../../../lib/modules";
+import { queueRequest } from "../../../lib/queue/store";
+import { SetupNeeded } from "../SetupNeeded";
+import { connectScheduler } from "./actions";
+export const metadata = { title: "Module activation" };
+export default async function Setup({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; notice?: string }>;
+}) {
+  await requireAdmin();
+  const ready = await modulesReady(),
+    p = await searchParams;
+  const health = ready
+    ? await queueRequest<{ cron: boolean; http: boolean; configured: boolean }>(
+        "rpc/joke_scheduler_health",
+        "POST",
+        {},
+      )
+    : null;
+  return (
+    <main className="page-width admin-page">
+      <h1>Module activation</h1>
+      {!ready ? (
+        <SetupNeeded />
+      ) : (
+        <>
+          <p>Database modules: ready.</p>
+          <p>
+            Database scheduler: {health?.cron ? "installed" : "not installed"}.
+            HTTP scheduler support:{" "}
+            {health?.http ? "installed" : "not installed"}.
+          </p>
+          <p>
+            Worker endpoint:{" "}
+            {health?.configured ? "connected" : "not connected"}.
+          </p>
+          {p.error && (
+            <p role="alert">
+              {p.error === "endpoint"
+                ? "The worker URL cannot be reached with its job credential. Vercel deployment protection may require a public domain. Database publication scheduling is independent; keep using Run due jobs now for manual checks."
+                : "The worker secret or site URL is not configured."}
+            </p>
+          )}
+          {p.notice && <p role="status">Connected.</p>}
+          <form action={connectScheduler}>
+            <button className="button button-dark">
+              Connect scheduled worker
+            </button>
+          </form>
+          <p>
+            This connects the existing JokeZap-only cron job to the site.
+            Publication and delivery remain subject to their own pause controls.
+          </p>
+          <h2>Account email callbacks</h2>
+          <p>
+            Add these addresses to Supabase Authentication → URL Configuration →
+            Redirect URLs. Keep the shared AXO Site URL unchanged.
+          </p>
+          <code>{process.env.NEXT_PUBLIC_SITE_URL}/account/confirm</code>
+          <br />
+          <code>{process.env.NEXT_PUBLIC_SITE_URL}/account/reset</code>
+          <h2>Email provider</h2>
+          <p>
+            Add RESEND_API_KEY and RESEND_FROM for a verified sender. Configure
+            a Resend webhook at /api/webhooks/resend and add
+            RESEND_WEBHOOK_SECRET to track delivery outcomes.
+          </p>
+        </>
+      )}
+    </main>
+  );
+}

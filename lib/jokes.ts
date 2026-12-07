@@ -10,6 +10,7 @@ export type Joke = {
   setup: string;
   punchline: string;
   category: string;
+  category_label?: string;
   featured?: boolean;
   keywords?: string[];
   rating?: number;
@@ -17,12 +18,42 @@ export type Joke = {
 };
 
 export const categories: JokeCategory[] = [
-  { slug: "dad-jokes", name: "Dad jokes", description: "So corny they’re brilliant.", mark: "D" },
-  { slug: "work", name: "Work", description: "A little office relief.", mark: "W" },
-  { slug: "technology", name: "Technology", description: "For humans and their devices.", mark: "T" },
-  { slug: "animals", name: "Animals", description: "The funny side of the wild.", mark: "A" },
-  { slug: "food", name: "Food", description: "A tasty little punchline.", mark: "F" },
-  { slug: "everyday-life", name: "Everyday life", description: "The small things get us.", mark: "E" },
+  {
+    slug: "dad-jokes",
+    name: "Dad jokes",
+    description: "So corny they’re brilliant.",
+    mark: "D",
+  },
+  {
+    slug: "work",
+    name: "Work",
+    description: "A little office relief.",
+    mark: "W",
+  },
+  {
+    slug: "technology",
+    name: "Technology",
+    description: "For humans and their devices.",
+    mark: "T",
+  },
+  {
+    slug: "animals",
+    name: "Animals",
+    description: "The funny side of the wild.",
+    mark: "A",
+  },
+  {
+    slug: "food",
+    name: "Food",
+    description: "A tasty little punchline.",
+    mark: "F",
+  },
+  {
+    slug: "everyday-life",
+    name: "Everyday life",
+    description: "The small things get us.",
+    mark: "E",
+  },
 ];
 
 // Keep jokes in one shared collection so the website and future apps can use the same content model.
@@ -37,7 +68,8 @@ export const jokes: Joke[] = [
   {
     slug: "meeting-about-meetings",
     setup: "My team held a meeting about having fewer meetings.",
-    punchline: "It could have been an email. It was, in fact, an email about the meeting.",
+    punchline:
+      "It could have been an email. It was, in fact, an email about the meeting.",
     category: "work",
     featured: true,
   },
@@ -51,14 +83,16 @@ export const jokes: Joke[] = [
   {
     slug: "dog-learned-fetch",
     setup: "I taught my dog to fetch the newspaper.",
-    punchline: "Now he brings me the neighbour’s. He’s very good at networking.",
+    punchline:
+      "Now he brings me the neighbour’s. He’s very good at networking.",
     category: "animals",
     featured: true,
   },
   {
     slug: "bread-made-a-point",
     setup: "The bread started giving advice at breakfast.",
-    punchline: "It had a lot of good points, but I thought it was a little crusty.",
+    punchline:
+      "It had a lot of good points, but I thought it was a little crusty.",
     category: "food",
     featured: true,
   },

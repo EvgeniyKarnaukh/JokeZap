@@ -8,12 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "test:queue": "node --test tests/queue.mjs",
-    "test:feed": "node --test tests/feed-model.mjs tests/feed-http.mjs"
+    "test:feed": "node --test tests/feed-model.mjs tests/feed-http.mjs",
+    "test:modules": "node --test tests/modules.mjs tests/security.mjs tests/modules-http.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "svix": "^2.11.2"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.2",
