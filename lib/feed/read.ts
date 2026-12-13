@@ -2,7 +2,7 @@ import { findCategory, getCategories } from "../categories";
 import { connection } from "next/server";
 import { cache } from "react";
 import { jokes as samples } from "../jokes";
-import { modulesReady } from "../modules";
+import { readerReady, modulesReady } from "../modules";
 import { defaultLocale } from "../queue/types";
 import {
   PAGE_SIZE,
@@ -56,6 +56,9 @@ export async function readFeed(options: FeedOptions): Promise<FeedPage> {
   if (options.query && !term)
     return { items: [], page: options.page, hasMore: false, snapshot };
   const ready = await modulesReady();
+  const reader = await readerReady();
+  if ((options.length || options.tone) && !reader)
+    throw new FeedUnavailable("Reader filters require activation.");
   const select = ready
     ? fields +
       ",revision,share_count,popularity_score,author:joke_profiles(handle,display_name,avatar)"
@@ -67,15 +70,25 @@ export async function readFeed(options: FeedOptions): Promise<FeedPage> {
     locale: `eq.${defaultLocale}`,
     status: "eq.published",
     published_at: `lte.${snapshot}`,
-    order:
-      options.sort === "popular"
-        ? ready
-          ? "popularity_score.desc,vote_count.desc,published_at.desc,id.desc"
-          : "rating.desc,vote_count.desc,published_at.desc,id.desc"
+    order: ["popular", "week", "month"].includes(options.sort)
+      ? ready
+        ? "popularity_score.desc,vote_count.desc,published_at.desc,id.desc"
+        : "rating.desc,vote_count.desc,published_at.desc,id.desc"
+      : options.sort === "shared" && ready
+        ? "share_count.desc,published_at.desc,id.desc"
         : "published_at.desc,id.desc",
     limit: String(PAGE_SIZE + 1),
     offset: String((options.page - 1) * PAGE_SIZE),
   });
+  if (reader)
+    params.set("select", params.get("select") + ",word_count,length_kind,tone");
+  if (options.length) params.set("length_kind", `eq.${options.length}`);
+  if (options.tone) params.set("tone", `eq.${options.tone}`);
+  if (["week", "month"].includes(options.sort))
+    params.set(
+      "and",
+      `(published_at.gte.${new Date(Date.parse(snapshot) - (options.sort === "week" ? 7 : 30) * 86400000).toISOString()})`,
+    );
   if (options.collection)
     params.set(
       "joke_collection_items.collection_id",
@@ -125,6 +138,11 @@ export const readJoke = cache(
       slug: `eq.${slug}`,
       limit: "1",
     });
+    if (await readerReady())
+      params.set(
+        "select",
+        params.get("select") + ",word_count,length_kind,tone",
+      );
     const item = (await publicRequest(params))[0];
     return item
       ? {
@@ -135,3 +153,80 @@ export const readJoke = cache(
       : undefined;
   },
 );
+
+export async function readRandom(
+  exclude: string[] = [],
+  daily = false,
+): Promise<FeedJoke | undefined> {
+  await connection();
+  const safe = exclude
+    .filter((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s))
+    .slice(0, 200);
+  if (!configured()) {
+    const candidates = samples.filter((j) => !safe.includes(j.slug));
+    const day = Math.floor(Date.now() / 86400000);
+    return candidates[
+      daily
+        ? day % candidates.length
+        : Math.floor(Math.random() * candidates.length)
+    ];
+  }
+  const ready = await modulesReady();
+  const params = new URLSearchParams({
+    select: ready ? fields + ",revision,share_count" : fields,
+    status: "eq.published",
+    locale: `eq.${defaultLocale}`,
+    published_at: `lte.${new Date().toISOString()}`,
+    order: "id.asc",
+  });
+  if (safe.length) params.set("slug", `not.in.(${safe.join(",")})`);
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const count = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/joke_entries?${params}`,
+    {
+      method: "HEAD",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Prefer: "count=exact",
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    },
+  );
+  if (!count.ok) throw new FeedUnavailable("Random joke unavailable.");
+  const total = Number(count.headers.get("content-range")?.split("/")[1]);
+  if (!Number.isFinite(total))
+    throw new FeedUnavailable("Random joke unavailable.");
+  if (!total) return undefined;
+  const day = Math.floor(Date.now() / 86400000);
+  params.set(
+    "offset",
+    String(daily ? day % total : Math.floor(Math.random() * total)),
+  );
+  params.set("limit", "1");
+  const joke = (await publicRequest(params))[0];
+  return joke
+    ? {
+        ...joke,
+        category_label: (await findCategory(joke.category))?.name,
+        voting_enabled: ready,
+      }
+    : undefined;
+}
+export async function readSaved(slugs: string[]): Promise<FeedJoke[]> {
+  await connection();
+  if (!slugs.length) return [];
+  if (!configured()) return samples.filter((j) => slugs.includes(j.slug));
+  const ready = await modulesReady();
+  return publicRequest(
+    new URLSearchParams({
+      select: ready ? fields + ",revision,share_count" : fields,
+      status: "eq.published",
+      locale: `eq.${defaultLocale}`,
+      slug: `in.(${slugs.join(",")})`,
+      published_at: `lte.${new Date().toISOString()}`,
+      limit: "100",
+    }),
+  );
+}

@@ -7,6 +7,7 @@ import {
   type FeedPage,
   type FeedOptions,
 } from "../../lib/feed/model";
+import { JokeText } from "./JokeText";
 import { Rating } from "./Rating";
 import { JokeActions } from "./JokeActions";
 
@@ -42,6 +43,8 @@ export function JokeFeed({
     if (options.collection) params.set("collection", options.collection);
     if (options.author) params.set("author", options.author);
     if (options.query) params.set("q", options.query);
+    if (options.length) params.set("length", options.length);
+    if (options.tone) params.set("tone", options.tone);
     try {
       const response = await fetch(`/api/jokes?${params}`, {
         signal: controller.signal,
@@ -77,6 +80,8 @@ export function JokeFeed({
     options.query,
     options.collection,
     options.author,
+    options.length,
+    options.tone,
   ]);
 
   useEffect(() => () => pendingRequest.current?.abort(), []);
@@ -107,10 +112,17 @@ export function JokeFeed({
             <Link className="reading-category" href={`/jokes/${joke.category}`}>
               {joke.category_label ?? categoryName(joke.category)}
             </Link>
-            <p className="reading-setup">{joke.setup}</p>
-            {joke.punchline && (
-              <p className="reading-punchline">{joke.punchline}</p>
+            <Link
+              className="joke-story-link"
+              href={`/joke/${joke.slug}`}
+              aria-label={`Read joke: ${joke.setup.slice(0, 80)}`}
+            >
+              <span className="reading-setup">{joke.setup}</span>
+            </Link>
+            {joke.tone === "dark" && (
+              <p className="content-label">Dark humour · 18+</p>
             )}
+            <JokeText setup="" punchline={joke.punchline} />
             {joke.author && (
               <p className="reading-author">
                 By{" "}
@@ -145,13 +157,6 @@ export function JokeFeed({
                   {joke.share_count} shares/copies
                 </span>
               )}
-              <Link
-                className="reading-permalink"
-                href={`/joke/${joke.slug}`}
-                aria-label={`Open joke: ${joke.setup}`}
-              >
-                Permalink
-              </Link>
             </div>
           </article>
         ))}
@@ -167,14 +172,26 @@ export function JokeFeed({
         {initial.page > 1 && (
           <Link
             prefetch={false}
-            href={pageHref(base, initial.page - 1, options.sort, options.query)}
+            href={pageHref(
+              base,
+              initial.page - 1,
+              options.sort,
+              options.query,
+              options,
+            )}
           >
             ← Previous page
           </Link>
         )}
         {feed.hasMore && (
           <a
-            href={pageHref(base, feed.page + 1, options.sort, options.query)}
+            href={pageHref(
+              base,
+              feed.page + 1,
+              options.sort,
+              options.query,
+              options,
+            )}
             onClick={(event) => {
               if (
                 !event.metaKey &&

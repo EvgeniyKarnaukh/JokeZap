@@ -60,3 +60,19 @@ export async function saveReviewSettings(form: FormData) {
   });
   redirect("/admin/review?notice=saved");
 }
+
+export async function saveTone(form: FormData) {
+  await requireAdmin();
+  const tone = String(form.get("tone"));
+  if (!["general", "family", "office", "dark"].includes(tone))
+    redirect("/admin/review?error=tone");
+  try {
+    await queueRequest(`joke_entries?id=eq.${entryId(form)}`, "PATCH", {
+      tone,
+    });
+  } catch {
+    redirect("/admin/review?error=tone");
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/review?view=published&notice=saved");
+}

@@ -1,5 +1,5 @@
 import { requireAdmin } from "../../../lib/queue/auth";
-import { modulesReady } from "../../../lib/modules";
+import { readerReady, modulesReady } from "../../../lib/modules";
 import { queueRequest } from "../../../lib/queue/store";
 import { SetupNeeded } from "../SetupNeeded";
 import { connectScheduler } from "./actions";
@@ -10,6 +10,7 @@ export default async function Setup({
   searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
   await requireAdmin();
+  const reader = await readerReady();
   const ready = await modulesReady(),
     p = await searchParams;
   const health = ready
@@ -27,6 +28,24 @@ export default async function Setup({
       ) : (
         <>
           <p>Database modules: ready.</p>
+          <section className="admin-panel">
+            <h2>Reader filters</h2>
+            <p>
+              {reader
+                ? "Active: length and editorial tone filters."
+                : "One database update is needed for length and editorial tone filters. The rest of the reader works now."}
+            </p>
+            <p>
+              <a className="text-link" href="/admin/setup/reader-sql">
+                Download JokeZap reader SQL
+              </a>
+            </p>
+            <p>
+              Run it once in the existing Supabase SQL Editor. It changes only
+              JokeZap objects, preserves RLS, and removes the reported sofa joke
+              test vote only when it is the sole current 4/5 vote.
+            </p>
+          </section>
           <p>
             Database scheduler: {health?.cron ? "installed" : "not installed"}.
             HTTP scheduler support:{" "}

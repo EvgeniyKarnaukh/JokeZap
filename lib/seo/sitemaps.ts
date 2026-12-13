@@ -1,4 +1,4 @@
-import { getCategories } from "../categories";
+import { populatedCategories, populatedCollections } from "../reader/catalog";
 import { jokes } from "../jokes";
 import { connection } from "next/server";
 import { modulesReady } from "../modules";
@@ -23,10 +23,11 @@ export function urlset(paths: string[]) {
 export const corePaths = async () => [
   "/",
   "/jokes",
-  "/collections",
+  "/topics",
+  ...((await populatedCollections()).length ? ["/collections"] : []),
   "/privacy",
   "/terms",
-  ...(await getCategories()).map((c) => `/jokes/${c.slug}`),
+  ...(await populatedCategories()).map((c) => `/jokes/${c.slug}`),
 ];
 export async function publishedCount() {
   await connection();
@@ -79,5 +80,5 @@ export async function sitemapPaths(kind: string, page: number) {
 }
 export async function collectionSitemapPaths() {
   if (!(await modulesReady())) return [];
-  return sitemapPaths("collections", 0);
+  return (await populatedCollections()).map((c) => `/collections/${c.slug}`);
 }

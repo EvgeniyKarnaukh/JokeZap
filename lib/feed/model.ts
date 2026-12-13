@@ -1,5 +1,5 @@
 export const PAGE_SIZE = 12;
-export type FeedSort = "newest" | "popular";
+export type FeedSort = "newest" | "popular" | "week" | "month" | "shared";
 export type FeedJoke = {
   id?: string;
   slug: string;
@@ -8,6 +8,9 @@ export type FeedJoke = {
   category: string;
   category_label?: string;
   keywords?: string[];
+  word_count?: number;
+  length_kind?: "quick" | "short" | "story";
+  tone?: "general" | "family" | "office" | "dark";
   rating?: number;
   vote_count?: number;
   revision?: number;
@@ -25,6 +28,8 @@ export type FeedOptions = {
   before?: string;
   collection?: string;
   author?: string;
+  length?: "quick" | "short" | "story";
+  tone?: "general" | "family" | "office" | "dark";
 };
 export type FeedPage = {
   items: FeedJoke[];
@@ -37,7 +42,14 @@ export function parseFeedOptions(params: URLSearchParams): FeedOptions {
   const rawPage = params.get("page") ?? "1";
   if (!/^[1-9]\d{0,4}$/.test(rawPage)) throw new Error("Invalid page.");
   const sort = params.get("sort") ?? "newest";
-  if (sort !== "newest" && sort !== "popular") throw new Error("Invalid sort.");
+  if (!["newest", "popular", "week", "month", "shared"].includes(sort))
+    throw new Error("Invalid sort.");
+  const length = params.get("length") || undefined,
+    tone = params.get("tone") || undefined;
+  if (length && !["quick", "short", "story"].includes(length))
+    throw new Error("Invalid length.");
+  if (tone && !["general", "family", "office", "dark"].includes(tone))
+    throw new Error("Invalid tone.");
   const category = params.get("category") || undefined;
   if (category && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(category))
     throw new Error("Invalid category.");
@@ -57,7 +69,9 @@ export function parseFeedOptions(params: URLSearchParams): FeedOptions {
   if (query && query.length > 120) throw new Error("Search is too long.");
   return {
     page: Number(rawPage),
-    sort,
+    sort: sort as FeedSort,
+    length: length as FeedOptions["length"],
+    tone: tone as FeedOptions["tone"],
     category,
     query: query || undefined,
     before,
@@ -71,11 +85,14 @@ export function pageHref(
   page: number,
   sort: FeedSort,
   query?: string,
+  filters?: Pick<FeedOptions, "length" | "tone">,
 ) {
   const params = new URLSearchParams();
   if (page > 1) params.set("page", String(page));
   if (sort !== "newest") params.set("sort", sort);
   if (query) params.set("q", query);
+  if (filters?.length) params.set("length", filters.length);
+  if (filters?.tone) params.set("tone", filters.tone);
   const suffix = params.toString();
   return suffix ? `${base}?${suffix}` : base;
 }
@@ -98,6 +115,21 @@ export function localFeed(
   const filtered = all.filter(
     (item) =>
       (!options.category || item.category === options.category) &&
+      (!options.length ||
+        (item.length_kind ??
+          (`${item.setup} ${item.punchline}`.trim().split(/\s+/).length <= 20
+            ? "quick"
+            : `${item.setup} ${item.punchline}`.trim().split(/\s+/).length <= 60
+              ? "short"
+              : "story")) === options.length) &&
+      (!options.tone || item.tone === options.tone) &&
+      (!["week", "month"].includes(options.sort) ||
+        (!!item.published_at &&
+          item.published_at >=
+            new Date(
+              Date.parse(snapshot) -
+                (options.sort === "week" ? 7 : 30) * 86400000,
+            ).toISOString())) &&
       (!item.published_at || item.published_at <= snapshot) &&
       (!options.query ||
         (query.length > 0 &&
@@ -106,7 +138,12 @@ export function localFeed(
             .includes(query))),
   );
   filtered.sort((a, b) => {
-    if (options.sort === "popular") {
+    if (
+      options.sort === "shared" &&
+      (b.share_count ?? 0) !== (a.share_count ?? 0)
+    )
+      return (b.share_count ?? 0) - (a.share_count ?? 0);
+    if (["popular", "week", "month"].includes(options.sort)) {
       const score =
         (b.popularity_score ?? b.rating ?? 0) -
           (a.popularity_score ?? a.rating ?? 0) ||

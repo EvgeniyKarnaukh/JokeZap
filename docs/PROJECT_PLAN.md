@@ -31,3 +31,8 @@ are live. No new joke is published and no external email is sent merely by deplo
 Draft jokes in chat; owner selects; assistant prepares SQL; owner executes it;
 selected entries enter the admin queue. Visitor suggestions follow private review.
 New languages require translations and localized routing; no empty language menu.
+
+
+## Reader audit follow-up — 13 December 2026
+
+See [READER_AUDIT.md](READER_AUDIT.md) for implemented reader/SEO changes, validation, the single optional database activation step, and remaining domain/content/language/channel decisions. English remains the only live language. New content still requires editorial approval.

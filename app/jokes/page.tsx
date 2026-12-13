@@ -1,8 +1,10 @@
+import { Suspense } from "react";
+import { ReaderSkeleton } from "../components/ReaderSkeleton";
+import { populatedCategories } from "../../lib/reader/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FeedSection } from "../components/FeedSection";
 import { SearchForm } from "../components/SearchForm";
-import { getCategories } from "../../lib/categories";
 import {
   canonicalPage,
   pageOptions,
@@ -16,18 +18,20 @@ export async function generateMetadata({
   const options = pageOptions(await searchParams);
   return {
     robots:
-      options.sort === "popular" ? { index: false, follow: true } : undefined,
+      options.sort !== "newest" || !!options.length || !!options.tone
+        ? { index: false, follow: true }
+        : undefined,
     title: `Browse jokes${options.page > 1 ? ` — Page ${options.page}` : ""}`,
     description:
       "Read our latest jokes or find the highest-rated laughs. Browse by topic and share a favourite.",
     alternates: {
-      canonical: canonicalPage("/jokes", options.page, options.sort),
+      canonical: canonicalPage("/jokes", options.page, options.sort, options),
     },
   };
 }
-export default async function AllJokesPage({ searchParams }: Props) {
+async function AllJokesContent({ searchParams }: Props) {
   const options = pageOptions(await searchParams);
-  const categories = await getCategories();
+  const categories = await populatedCategories();
   return (
     <main className="page-width feed-page">
       <div className="breadcrumbs">
@@ -58,5 +62,15 @@ export default async function AllJokesPage({ searchParams }: Props) {
       </nav>
       <FeedSection options={options} base="/jokes" />
     </main>
+  );
+}
+
+export default function AllJokesPage(
+  props: Parameters<typeof AllJokesContent>[0],
+) {
+  return (
+    <Suspense fallback={<ReaderSkeleton />}>
+      <AllJokesContent {...props} />
+    </Suspense>
   );
 }

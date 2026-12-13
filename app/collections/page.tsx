@@ -1,10 +1,16 @@
+import { Suspense } from "react";
+import { ReaderSkeleton } from "../components/ReaderSkeleton";
 import Link from "next/link";
-import { listCollections } from "../../lib/collections/read";
-export const metadata = {
-  title: "Joke collections",
-  description: "Thoughtfully picked jokes, grouped into useful themes.",
-};
-export default async function Collections() {
+import { populatedCollections as listCollections } from "../../lib/reader/catalog";
+export async function generateMetadata() {
+  const rows = await listCollections().catch(() => []);
+  return {
+    robots: rows.length ? undefined : { index: false, follow: true },
+    title: "Joke collections",
+    description: "Thoughtfully picked jokes, grouped into useful themes.",
+  };
+}
+async function CollectionsContent() {
   let rows: Awaited<ReturnType<typeof listCollections>> = [];
   let unavailable = false;
   try {
@@ -30,8 +36,22 @@ export default async function Collections() {
           </article>
         ))
       ) : (
-        <p>New collections are being prepared.</p>
+        <p>
+          Explore our{" "}
+          <Link className="text-link" href="/topics">
+            joke topics
+          </Link>{" "}
+          while we prepare curated collections.
+        </p>
       )}
     </main>
+  );
+}
+
+export default function Collections() {
+  return (
+    <Suspense fallback={<ReaderSkeleton />}>
+      <CollectionsContent />
+    </Suspense>
   );
 }

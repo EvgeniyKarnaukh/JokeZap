@@ -6,19 +6,43 @@ import { AnalyticsConsent } from "./components/AnalyticsConsent";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://jokezap.vercel.app",
+  ),
+  openGraph: {
+    type: "website",
+    siteName: "JokeZap",
+    title: "JokeZap — Find your kind of funny",
+    description: "Good jokes. Thoughtfully picked. Yours to share.",
+    images: [
+      {
+        url: "/og/site",
+        width: 1200,
+        height: 630,
+        alt: "JokeZap — Find your kind of funny",
+      },
+    ],
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "JokeZap — Find your kind of funny",
+    description: "Good jokes. Thoughtfully picked. Yours to share.",
+    images: ["/og/site"],
+  },
   title: {
     default: "JokeZap — A little laugh goes a long way",
     template: "%s | JokeZap",
   },
   description:
-    "Quick, clean jokes for your coffee break, your group chat, or just because. Find your next favourite laugh on JokeZap.",
+    "Quick jokes for your coffee break, your group chat, or just because. Find your next favourite laugh on JokeZap.",
   applicationName: "JokeZap",
   category: "entertainment",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         <script
           type="application/ld+json"
@@ -33,16 +57,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             }).replace(/</g, "\u003c"),
           }}
         />
-        <SiteHeader />
-        <Suspense
-          fallback={
-            <main className="page-width admin-page">
-              <p>Loading JokeZap…</p>
-            </main>
-          }
-        >
-          {children}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("jokezap-theme")||"system"}catch{}`,
+          }}
+        />
+        <Suspense fallback={null}>
+          <SiteHeader />
         </Suspense>
+        <Suspense fallback={null}>{children}</Suspense>
         <SiteFooter />
         <Suspense fallback={null}>
           <AnalyticsConsent />

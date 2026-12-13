@@ -54,18 +54,29 @@ export function Rating({
     }
   }
   return (
-    <div className="rating-control">
+    <div className={`rating-control${value.score ? " reaction-saved" : ""}`}>
       <fieldset disabled={busy}>
         <legend>How funny was it?</legend>
-        {[1, 2, 3, 4, 5].map((score) => (
+        {[
+          { score: 5, emoji: "😂", label: "Funny" },
+          { score: 3, emoji: "🙂", label: "Good" },
+          { score: 1, emoji: "😐", label: "Not for me" },
+        ].map(({ score, emoji, label }) => (
           <button
             key={score}
             type="button"
-            aria-pressed={selected === score}
+            aria-pressed={
+              selected > 0 &&
+              (score === 5
+                ? selected >= 4
+                : score === 3
+                  ? selected === 3
+                  : selected <= 2)
+            }
             onClick={() => void vote(score)}
-            aria-label={`Rate ${score} out of 5`}
+            aria-label={`${label} — ${score} out of 5`}
           >
-            {score}
+            <span aria-hidden="true">{emoji}</span> {label}
           </button>
         ))}
       </fieldset>

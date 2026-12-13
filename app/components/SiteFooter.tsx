@@ -11,7 +11,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-links">
           <Link href="/jokes">Browse jokes</Link>
-          <Link href="/#topics">Topics</Link>
+          <Link href="/topics">Topics</Link>
           <Link href="/submit">Suggest a joke</Link>
           <Link href="/subscribe">Email updates</Link>
           <Link href="/privacy">Privacy</Link>

@@ -1,7 +1,11 @@
+import { Suspense } from "react";
+import { ReaderSkeleton } from "./components/ReaderSkeleton";
+import { populatedCategories } from "../lib/reader/catalog";
 import Link from "next/link";
+import { readRandom } from "../lib/feed/read";
+import { RandomJoke } from "./components/RandomJoke";
 import type { Metadata } from "next";
 import { FeedSection } from "./components/FeedSection";
-import { getCategories } from "../lib/categories";
 import {
   canonicalPage,
   pageOptions,
@@ -15,19 +19,30 @@ export async function generateMetadata({
   const options = pageOptions(await searchParams);
   return {
     robots:
-      options.sort === "popular" ? { index: false, follow: true } : undefined,
-    title:
-      options.page > 1
-        ? `Latest jokes — Page ${options.page}`
-        : "JokeZap — Find your kind of funny",
-    alternates: { canonical: canonicalPage("/", options.page, options.sort) },
+      options.sort !== "newest" || !!options.length || !!options.tone
+        ? { index: false, follow: true }
+        : undefined,
+    title: {
+      absolute:
+        options.page > 1
+          ? `Latest jokes — Page ${options.page} | JokeZap`
+          : "JokeZap — Find your kind of funny",
+    },
+    alternates: {
+      languages: { en: "/", "x-default": "/" },
+      canonical: canonicalPage("/", options.page, options.sort, options),
+    },
     description:
       "Good jokes, thoughtfully picked. Read the latest, explore a topic, and share a laugh.",
   };
 }
-export default async function Home({ searchParams }: Props) {
+async function HomeContent({ searchParams }: Props) {
   const options = pageOptions(await searchParams);
-  const categories = await getCategories();
+  const categories = await populatedCategories();
+  const daily =
+    options.page === 1
+      ? await readRandom([], true).catch(() => undefined)
+      : undefined;
   return (
     <main className="page-width feed-page">
       <header className="reading-intro">
@@ -41,6 +56,7 @@ export default async function Home({ searchParams }: Props) {
           Good jokes. Thoughtfully picked. Yours to share.
         </p>
       </header>
+      {daily && <RandomJoke initial={daily} daily />}
       <nav className="filter-links" id="topics" aria-label="Joke categories">
         <Link className="filter-pill is-active" href="/">
           All jokes
@@ -66,5 +82,13 @@ export default async function Home({ searchParams }: Props) {
         </p>
       </section>
     </main>
+  );
+}
+
+export default function Home(props: Parameters<typeof HomeContent>[0]) {
+  return (
+    <Suspense fallback={<ReaderSkeleton />}>
+      <HomeContent {...props} />
+    </Suspense>
   );
 }

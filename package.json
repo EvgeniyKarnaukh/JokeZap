@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:queue": "node --test tests/queue.mjs",
     "test:feed": "node --test tests/feed-model.mjs tests/feed-http.mjs",
-    "test:modules": "node --test tests/modules.mjs tests/security.mjs tests/modules-http.mjs"
+    "test:modules": "node --test tests/modules.mjs tests/security.mjs tests/modules-http.mjs",
+    "test:reader": "node --test tests/reader.mjs tests/reader-http.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

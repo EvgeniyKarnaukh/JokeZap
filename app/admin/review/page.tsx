@@ -2,11 +2,11 @@ import { reviewFilter } from "../../../lib/ratings/review";
 import Link from "next/link";
 import { requireAdmin } from "../../../lib/queue/auth";
 import { queueRequest } from "../../../lib/queue/store";
-import { modulesReady } from "../../../lib/modules";
+import { readerReady, modulesReady } from "../../../lib/modules";
 import { getCategories } from "../../../lib/categories";
 import type { QueueEntry } from "../../../lib/queue/types";
 import { SetupNeeded } from "../SetupNeeded";
-import { reviewEntry, saveReviewSettings } from "./actions";
+import { reviewEntry, saveReviewSettings, saveTone } from "./actions";
 export const metadata = { title: "Quality review" };
 export default async function Review({
   searchParams,
@@ -21,6 +21,7 @@ export default async function Review({
       </main>
     );
   const categories = await getCategories();
+  const reader = await readerReady();
   const p = await searchParams;
   const [settings] = await queueRequest<
     {
@@ -35,6 +36,7 @@ export default async function Review({
   const filter = reviewFilter(view ?? "low", settings);
   const entries = await queueRequest<
     (QueueEntry & {
+      tone?: string;
       rating: number;
       vote_count: number;
       share_count: number;
@@ -118,6 +120,29 @@ export default async function Review({
               Return to queue
             </button>
           </form>
+          {reader && (
+            <form action={saveTone} className="admin-fields">
+              <input type="hidden" name="id" value={e.id} />
+              <label>
+                Editorial tone
+                <select name="tone" defaultValue={e.tone ?? "general"}>
+                  <option value="general">General</option>
+                  <option value="family">
+                    Family friendly — reviewed for children
+                  </option>
+                  <option value="office">
+                    Office friendly — reviewed for work
+                  </option>
+                  <option value="dark">Dark humour · 18+</option>
+                </select>
+              </label>
+              <p>
+                Only mark family or office friendly after checking the whole
+                joke.
+              </p>
+              <button className="button">Save tone</button>
+            </form>
+          )}
           <details>
             <summary>Edit and return</summary>
             <form action={reviewEntry} className="admin-fields">
