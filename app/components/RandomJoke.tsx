@@ -119,6 +119,9 @@ export function RandomJoke({
           <Link className="reading-category" href={`/jokes/${joke.category}`}>
             {joke.category_label ?? joke.category.replaceAll("-", " ")}
           </Link>
+          {joke.tone === "dark" && (
+            <p className="content-label">Dark humour · 18+</p>
+          )}
           <JokeText setup={joke.setup} punchline={joke.punchline} />
           {joke.id && joke.voting_enabled && (
             <Rating

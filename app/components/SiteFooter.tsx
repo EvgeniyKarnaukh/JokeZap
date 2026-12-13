@@ -14,6 +14,7 @@ export function SiteFooter() {
           <Link href="/topics">Topics</Link>
           <Link href="/submit">Suggest a joke</Link>
           <Link href="/subscribe">Email updates</Link>
+          <Link href="/account">Account</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
         </div>

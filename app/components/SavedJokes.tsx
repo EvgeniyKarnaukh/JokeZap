@@ -65,6 +65,9 @@ export function SavedJokes() {
           <Link className="text-link" href={`/joke/${j.slug}`}>
             Open joke →
           </Link>
+          {j.tone === "dark" && (
+            <p className="content-label">Dark humour · 18+</p>
+          )}
           <JokeText setup={j.setup} punchline={j.punchline} />
           <JokeActions {...j} />
         </article>

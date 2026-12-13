@@ -205,6 +205,8 @@ export async function readRandom(
     String(daily ? day % total : Math.floor(Math.random() * total)),
   );
   params.set("limit", "1");
+  if (await readerReady())
+    params.set("select", params.get("select") + ",word_count,length_kind,tone");
   const joke = (await publicRequest(params))[0];
   return joke
     ? {
@@ -219,14 +221,15 @@ export async function readSaved(slugs: string[]): Promise<FeedJoke[]> {
   if (!slugs.length) return [];
   if (!configured()) return samples.filter((j) => slugs.includes(j.slug));
   const ready = await modulesReady();
-  return publicRequest(
-    new URLSearchParams({
-      select: ready ? fields + ",revision,share_count" : fields,
-      status: "eq.published",
-      locale: `eq.${defaultLocale}`,
-      slug: `in.(${slugs.join(",")})`,
-      published_at: `lte.${new Date().toISOString()}`,
-      limit: "100",
-    }),
-  );
+  const params = new URLSearchParams({
+    select: ready ? fields + ",revision,share_count" : fields,
+    status: "eq.published",
+    locale: `eq.${defaultLocale}`,
+    slug: `in.(${slugs.join(",")})`,
+    published_at: `lte.${new Date().toISOString()}`,
+    limit: "100",
+  });
+  if (await readerReady())
+    params.set("select", params.get("select") + ",word_count,length_kind,tone");
+  return publicRequest(params);
 }

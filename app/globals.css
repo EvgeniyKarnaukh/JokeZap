@@ -1991,3 +1991,32 @@ fieldset {
 .reader-skeleton div:last-child {
   max-width: 70%;
 }
+/* Keep navigation readable in both themes and search on its own row. */
+.header-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+}
+.header-search {
+  grid-column: 1 / -1;
+  width: min(660px, 100%);
+}
+.site-header .main-nav,
+.breadcrumbs,
+.eyebrow {
+  color: var(--muted);
+}
+.site-header .header-button {
+  background: var(--zap);
+}
+@media (max-width: 760px) {
+  .header-inner {
+    grid-template-columns: 1fr auto auto;
+  }
+  .site-header .main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .header-search {
+    grid-row: 3;
+  }
+}

@@ -112,11 +112,7 @@ export function JokeFeed({
             <Link className="reading-category" href={`/jokes/${joke.category}`}>
               {joke.category_label ?? categoryName(joke.category)}
             </Link>
-            <Link
-              className="joke-story-link"
-              href={`/joke/${joke.slug}`}
-              aria-label={`Read joke: ${joke.setup.slice(0, 80)}`}
-            >
+            <Link className="joke-story-link" href={`/joke/${joke.slug}`}>
               <span className="reading-setup">{joke.setup}</span>
             </Link>
             {joke.tone === "dark" && (
