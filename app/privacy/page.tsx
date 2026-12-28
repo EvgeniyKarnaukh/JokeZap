@@ -32,6 +32,17 @@ export default function Privacy() {
         with Privacy preferences. Do Not Track and Global Privacy Control
         disable analytics collection.
       </p>
+      <p>
+        If you allow analytics, JokeZap also uses Google Analytics to measure
+        public page views. Google may use analytics cookies and process browser,
+        device and visit information; the integration does not enable advertising
+        features. You can learn more in the{" "}
+        <a className="text-link" href="https://policies.google.com/privacy">
+          Google Privacy Policy
+        </a>
+        . Changing your analytics preference stops future Google Analytics
+        collection on JokeZap.
+      </p>
       <h2>Accounts and suggestions</h2>
       <p>
         Supabase manages your login and password. Your public profile shows the
