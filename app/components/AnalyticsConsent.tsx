@@ -49,6 +49,11 @@ function googlePageView(path: string) {
     script.src = `https://www.googletagmanager.com/gtag/js?id=${googleId}`;
     document.head.appendChild(script);
   }
+  w.gtag("set", {
+    page_location: pageLocation,
+    page_referrer: pageReferrer,
+    page_title: "JokeZap",
+  });
   w.gtag("event", "page_view", {
     send_to: googleId,
     page_location: pageLocation,
