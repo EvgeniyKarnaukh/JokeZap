@@ -24,10 +24,10 @@ export default function Privacy() {
       </p>
       <h2>Optional analytics</h2>
       <p>
-        Analytics runs only after you choose Allow analytics. It records the
+        JokeZap’s own analytics runs only after you choose Allow analytics. It records the
         page path, referring domain, UTM campaign labels, a browser identifier
         and a tab-session identifier. We do not record page query strings,
-        account pages or admin pages. Raw analytics events are retained for up
+        account pages or admin pages. Our raw analytics events are retained for up
         to 90 days when scheduled maintenance runs. You can change your choice
         with Privacy preferences. Do Not Track and Global Privacy Control
         disable analytics collection.
