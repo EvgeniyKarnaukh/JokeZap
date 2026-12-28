@@ -3,6 +3,60 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 const key = "jokezap-analytics-consent";
+const googleId = "G-SCS7S9Y3ED";
+const googleDisableKey = "ga-disable-G-SCS7S9Y3ED";
+type GoogleWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...commands: unknown[]) => void;
+  [googleDisableKey]?: boolean;
+};
+function googleWindow() {
+  return window as GoogleWindow;
+}
+function disableGoogle() {
+  googleWindow()[googleDisableKey] = true;
+}
+function googlePageView(path: string) {
+  const w = googleWindow();
+  const pageLocation = new URL(path, location.origin).href;
+  let pageReferrer = "";
+  try {
+    pageReferrer = new URL(document.referrer).origin;
+  } catch {}
+  w[googleDisableKey] = false;
+  if (!w.gtag) {
+    const dataLayer = (w.dataLayer ??= []);
+    w.gtag = function () {
+      dataLayer.push(arguments);
+    };
+    w.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    w.gtag("js", new Date());
+    w.gtag("config", googleId, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: pageLocation,
+      page_referrer: pageReferrer,
+      page_title: "JokeZap",
+    });
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${googleId}`;
+    document.head.appendChild(script);
+  }
+  w.gtag("event", "page_view", {
+    send_to: googleId,
+    page_location: pageLocation,
+    page_referrer: pageReferrer,
+    page_title: "JokeZap",
+  });
+}
+
 function subscribe(notify: () => void) {
   window.addEventListener("storage", notify);
   window.addEventListener("jokezap-consent", notify);
@@ -22,11 +76,32 @@ export function AnalyticsConsent() {
   const consent = useSyncExternalStore(subscribe, snapshot, () => "unknown"),
     path = usePathname(),
     params = useSearchParams(),
-    last = useRef("");
+    last = useRef(""),
+    googleLast = useRef("");
   const privatePage =
     /^\/(admin|account|api|unsubscribe|submit)(\/|$)|^\/subscribe\/(confirm|manage)/.test(
       path,
     );
+  useEffect(() => {
+    const allowed =
+      consent === "accepted" &&
+      !privatePage &&
+      location.hostname === "jokezap.com" &&
+      navigator.doNotTrack !== "1" &&
+      !(navigator as Navigator & { globalPrivacyControl?: boolean })
+        .globalPrivacyControl;
+    if (!allowed) {
+      disableGoogle();
+      googleLast.current = "";
+      return;
+    }
+    googleWindow()[googleDisableKey] = false;
+    if (googleLast.current !== path) {
+      googleLast.current = path;
+      googlePageView(path);
+    }
+    return disableGoogle;
+  }, [consent, path, privatePage]);
   useEffect(() => {
     if (
       consent !== "accepted" ||
@@ -78,6 +153,7 @@ export function AnalyticsConsent() {
     }
   }, [consent, path, params, privatePage]);
   function choose(value: string) {
+    if (value !== "accepted") disableGoogle();
     try {
       localStorage.setItem(key, value);
       if (value !== "accepted") {
@@ -105,8 +181,8 @@ export function AnalyticsConsent() {
       {consent === "unknown" && (
         <aside className="consent-panel" aria-label="Analytics preferences">
           <p>
-            May we use optional analytics to understand which jokes and topics
-            readers enjoy? Reading and voting work without it.{" "}
+            May we use optional analytics, including Google Analytics, to understand
+            which jokes and topics readers enjoy? Reading and voting work without it.{" "}
             <Link className="text-link" href="/privacy">
               Privacy notice
             </Link>
