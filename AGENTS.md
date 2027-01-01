@@ -1,3 +1,77 @@
+# JokeZap agent rules
+
+Read this file, then `docs/agents/BACKLOG.md`, before every task. The Next.js blocks at the end are mandatory too.
+Product goals: `docs/PRODUCT.md`. Code map: `docs/ARCHITECTURE.md`. Order of work: `docs/ROADMAP.md`.
+
+## Roles
+
+- **Founder (Yevhen):** strategy, business decisions, paid services, production accounts. Can add, change or remove any joke and manage the queue.
+- **Claude:** plans tasks, owns `docs/agents/BACKLOG.md`, reviews pull requests, and merges them.
+- **Codex:** implements one `READY` task at a time and reports on it.
+
+The founder authorised Claude on 1 January 2027 to merge pull requests when everything is in order: acceptance criteria met, checks green, review comments resolved.
+
+## Workflow for Codex
+
+1. Take the task marked `READY` that the backlog names as next. If its dependencies are not `DONE`, stop and say so.
+2. Branch from the latest `main` as `codex/jz-NNN-short-name`. One task, one branch, one pull request.
+3. Stay inside the task's **Boundaries**. Report other problems you notice; do not fix them in the same branch.
+4. Add or update tests for the behaviour you change. A bug fix needs a test that fails without the fix.
+5. Run the checks below and fix what you broke.
+6. Write `docs/agents/reports/JZ-NNN.md` from the template in `docs/agents/reports/README.md`.
+7. Open a pull request titled `JZ-NNN: what changed`. Map every acceptance criterion to its evidence.
+8. Fix review comments in the same branch.
+
+Codex never pushes to `main`, never merges its own pull request, and never edits task statuses in the backlog.
+If access or a decision is missing, do the part that does not need it and name the blocker in the report.
+Never report a check as passed unless you ran it.
+
+## Required checks
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+pnpm test:queue && pnpm test:feed && pnpm test:modules && pnpm test:reader
+```
+
+- Build before the HTTP tests: they start the built app against a mock database.
+- Build without `NEXT_PUBLIC_*` variables set. Next.js inlines them at build time and the mocks then stop working.
+- For interface changes, attach screenshots at 360x640 and 1280x800, light and dark, including a first visit with no stored consent.
+- Never delete, skip or weaken a test to get a green run.
+
+## Database safety
+
+The Supabase project is shared with other products.
+
+- Every table, function, index, policy and cron job starts with `joke_` (cron jobs: `jokezap-`).
+- Never read, change or drop another product's objects. Never change global Auth settings, email templates or the database password.
+- Agents never apply migrations to the hosted database. Add a SQL file; the founder or Claude applies it after review.
+- New migrations go in `supabase/migrations/` with a later timestamp. Never edit one that was already applied.
+- Migrations run in a transaction, are safe to rerun, and do not lose data. Test both a first run and a rerun in PGlite.
+- Every new table gets row level security and explicit grants. Public roles get read access to published data only.
+- Code must work before and after its migration is applied, or the report must state the required order.
+
+## Security and privacy
+
+- No secrets in code, commits, tests, reports, pull requests or logs. This includes values copied from Vercel or Supabase.
+- `SUPABASE_SERVICE_ROLE_KEY` and modules that use it stay on the server.
+- Every admin page, action and route calls `requireAdmin()` itself. A layout check is not enough.
+- State-changing API routes check origin, validate input and apply a rate limit.
+- No analytics before consent. Do not store raw IP addresses.
+- Do not put vulnerability details or production data in public pull requests; describe them to the founder privately.
+
+## Product rules
+
+- The joke comes first: nothing may delay or cover it.
+- Reading never requires an account.
+- No fabricated votes, reviews, counters or activity. AI scores are internal and never shown as reader ratings.
+- Jokes reach the queue only through the agreed production process or from an administrator. The process is being designed; until a task describes it, do not write or import jokes.
+- Existing public URLs keep working. A changed URL needs a permanent redirect.
+- No new runtime dependency or paid service without approval in the task.
+- User-visible text is natural English.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

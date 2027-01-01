@@ -1,6 +1,12 @@
 # JokeZap
 
-JokeZap is a clean, mobile-friendly English joke site. The first release includes a daily featured joke, topic pages, individual shareable joke pages, a searchable archive, and lightweight sharing controls.
+JokeZap is an English joke site with one promise: open it and get a good joke almost instantly.
+
+- Goals and release conditions: [`docs/PRODUCT.md`](docs/PRODUCT.md)
+- How the code is organised: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Stages: [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- Tasks: [`docs/agents/BACKLOG.md`](docs/agents/BACKLOG.md)
+- Rules for AI agents: [`AGENTS.md`](AGENTS.md)
 
 ## Run locally
 
@@ -9,20 +15,17 @@ pnpm install
 pnpm dev
 ```
 
+Without database variables the site runs on 12 sample jokes from [`lib/jokes.ts`](lib/jokes.ts).
+
 ## Add or edit jokes
 
-Jokes and topic definitions live in [`lib/jokes.ts`](lib/jokes.ts). Give each joke a unique URL-safe `slug`, its setup and punchline, and a category slug that exists in `categories`. The homepage, topic pages, archive, search, and individual joke pages all use this collection.
-
-The content model is intentionally separate from the presentation so it can later move to a database or API shared with mobile apps. The current release has no account system, public submissions, or newsletter backend.
-
-## Content and monetization direction
-
-- Publish jokes on a regular schedule and keep each joke’s topic and clean/adult rating explicit as the library grows.
-- Build an audience first with the free archive, shareable joke pages, and a daily email once a mailing list is connected.
-- Add ads only after the site has enough original, curated content and repeat readership. Consider an ad-free paid tier and app subscriptions later.
+The administrator manages jokes at `/admin`; they are stored in Supabase. Editing `lib/jokes.ts` does not change the live site.
+Database and scheduler setup: [`docs/QUEUE_SETUP.md`](docs/QUEUE_SETUP.md) and [`docs/MODULES_ACTIVATION.md`](docs/MODULES_ACTIVATION.md).
 
 ## Stack
 
 - Next.js App Router
 - React
 - Tailwind CSS v4 and a small set of hand-written styles
+- Supabase (PostgreSQL and Auth)
+- Vercel
