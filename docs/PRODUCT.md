@@ -10,11 +10,16 @@ English-speaking readers anywhere, mostly on phones, who want a quick laugh or s
 ## Principles
 
 1. **Joke first.** The reader sees a joke on the first screen, without scrolling, registering or closing anything.
-2. **Quality over quantity.** Every joke is checked for humour, clarity, originality and category fit. Short jokes are preferred; long ones must earn their length.
+2. **Quality over quantity.** Every joke is checked for humour, clarity, originality and category fit. Any length is fine, from one-liners to short stories, if the joke is funny.
 3. **Fast on cheap phones.** Little JavaScript, no image per joke. Share cards are generated on demand.
 4. **Honest.** Ratings come from readers only. AI scores stay internal.
 5. **Cheap to run.** No paid service without the founder's agreement.
 6. **Reusable content.** Jokes are structured data that apps, channels and an API can use later.
+
+## Where jokes come from
+
+Readers suggest jokes and we add our own. After moderation, both can go to a public vote on equal terms, and the best move to the main feed.
+Over time most jokes should come from readers. The target pace is three new jokes a day. The founder can always manage the queue and add jokes by hand.
 
 ## First full release
 
@@ -33,7 +38,7 @@ Email is part of the release only if the founder approves its activation (see JZ
 ## Open decisions
 
 - Opening collection size: 60 minimum and 120 target were discussed, not confirmed.
-- Joke production: the direction is that Claude and Codex write jokes, compare them with each other and queue the best, while the founder can always manage the queue and add jokes by hand. The method is still being designed.
+- When readers' votes may move a joke to the main feed without an administrator. Until then the administrator picks.
 
 ## Not in this release
 
