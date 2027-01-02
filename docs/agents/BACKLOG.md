@@ -26,8 +26,13 @@ Priorities: `P0` blocks the release or other work, `P1` needed for the release, 
 | JZ-014 | Email subscriptions: final checks and activation | P2 | BLOCKED | Founder decision and setup |
 | JZ-015 | Faster pages with fewer database calls | P1 | TODO | JZ-003, JZ-005 |
 | JZ-016 | Better search | P2 | TODO | JZ-004; real search data is helpful first |
+| JZ-017 | Public voting on new jokes | P1 | TODO | JZ-004, JZ-006 |
 
-Not planned yet: joke production and quality scoring, whose method is being designed separately, and a publication date for a single joke, which waits for evidence that the shared schedule is not enough.
+Jokes come from readers and from us, and readers' votes pick the best (JZ-017). How we write and compare our own jokes is handled outside this backlog.
+The founder wants three jokes a day. Turn this on in the existing schedule (one joke every 480 minutes) once enough approved jokes are queued; about 60 is suggested.
+Categories may be added when approved jokes need them.
+
+Not planned yet: moving jokes to the main feed automatically by votes, which waits for enough real votes, and a publication date for a single joke, which waits for evidence that the shared schedule is not enough.
 
 ## JZ-001: Automatic checks on every pull request
 
@@ -197,9 +202,10 @@ Not planned yet: joke production and quality scoring, whose method is being desi
 
 - Accept pasted or uploaded CSV with setup, punchline, category, title, address, keywords and tone.
 - Show a preview that marks invalid rows, exact duplicates and close duplicates of existing jokes before anything is saved.
-- Save approved rows to the queue, never straight to the public site.
+- Save approved rows to the queue, never straight to the main feed. Once JZ-017 exists, the administrator can choose its “New jokes” section instead.
+- Accept stories of several paragraphs as well as one-liners, and keep their line breaks.
 
-**Boundaries:** Admin only. No AI calls and no scoring: that waits for the joke production method.
+**Boundaries:** Admin only. No AI calls and no scoring.
 
 **Dependencies:** JZ-004, JZ-006
 
@@ -208,7 +214,7 @@ Not planned yet: joke production and quality scoring, whose method is being desi
 - [ ] A batch of 120 valid rows imports in one step and appears in the queue in order.
 - [ ] Repeating the import creates no duplicates.
 - [ ] One bad row is reported by number and does not corrupt the others.
-- [ ] Nothing becomes public through the import.
+- [ ] Nothing reaches the main feed through the import, and nothing becomes public unless the administrator chose “New jokes”.
 
 **Testing:** Parser tests (quotes, line breaks, Unicode, oversized input), duplicate tests and an access test.
 
@@ -439,3 +445,35 @@ Not planned yet: joke production and quality scoring, whose method is being desi
 - [ ] Only published jokes appear.
 
 **Testing:** PGlite tests with a fixed set of queries and expected results.
+
+## JZ-017: Public voting on new jokes
+
+**Priority:** P1 · **Status:** TODO
+
+**Goal:** Readers help choose which new jokes reach the main feed.
+
+**Functionality**
+
+- Add a public “New jokes” section for candidates: moderated reader suggestions and jokes we add. Today an accepted suggestion goes straight to the queue, and only published jokes accept votes.
+- Anyone can vote there without an account, with the same scale, limits and rules as in the main feed, whoever wrote the joke.
+- Votes stay with the joke when it moves to the main feed.
+- Order candidates by a score that accounts for the number of votes, so a single vote cannot lead the list. Give candidates with few votes a fair share of views.
+- In the admin, list candidates with score and votes, and let the administrator queue, keep or reject each one.
+- When accepting a suggestion, the administrator chooses “New jokes” or the queue.
+
+**Boundaries:** No automatic promotion: the administrator decides. No comments, author rankings or rewards. AI scores are never shown or counted as votes. The applied migrations are not edited.
+
+**Dependencies:** JZ-004, JZ-006
+
+**Acceptance criteria**
+
+- [ ] A suggestion is not public anywhere before an administrator accepts it, including through the public database key.
+- [ ] A reader can vote once per candidate and change that vote; rate limits apply.
+- [ ] A candidate with one vote of 5 does not rank above one with many high votes.
+- [ ] Every candidate gets views: in a simulated run, those with the fewest votes appear on the first page regularly.
+- [ ] Queueing and publishing a candidate keeps its votes, title and address.
+- [ ] Candidates are `noindex` and never appear in the sitemap, main feed, search, random, daily joke or emails.
+- [ ] A rejected candidate disappears from public view and can be restored by the administrator.
+- [ ] The migration reruns safely, leaves existing jokes and votes unchanged, and the site works before it is applied.
+
+**Testing:** PGlite tests for access rules, votes, ordering and every status change; HTTP tests for each place candidates must not appear; screenshots as `AGENTS.md` requires.
