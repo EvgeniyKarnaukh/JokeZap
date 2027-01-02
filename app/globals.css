@@ -2081,6 +2081,9 @@ fieldset {
   box-shadow: none;
   background: var(--paper);
 }
+html[data-consent-known] .consent-panel {
+  display: none;
+}
 .consent-panel p {
   margin: 0;
   font-size: 12px;
@@ -2090,12 +2093,12 @@ fieldset {
   text-decoration: underline;
 }
 .consent-choices {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
   gap: 8px;
 }
 .consent-choices button {
   min-width: 44px;
-  flex: 1;
   white-space: nowrap;
   padding: 4px 12px;
   border: 1px solid var(--line);
@@ -2103,10 +2106,6 @@ fieldset {
   background: var(--white);
   font-size: 13px;
   font-weight: 650;
-}
-.privacy-preferences {
-  margin: 4px auto;
-  min-height: 28px;
 }
 .site-header .main-nav .mobile-search-link {
   display: none;

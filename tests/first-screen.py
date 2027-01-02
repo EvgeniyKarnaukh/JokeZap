@@ -4,6 +4,8 @@ Requires Python Playwright and Chromium (CHROMIUM_PATH may select an installed
 binary). `python tests/first-screen.py after /tmp/first-screen` asserts the
 layout and saves screenshots. Use `before` on the base commit for comparison.
 The database is an isolated HTTP fixture; no hosted services are contacted.
+After an environment-free `pnpm build`, run `production` instead of `after`
+to check returning readers against `next start` using the local sample jokes.
 """
 
 import json
@@ -21,7 +23,7 @@ from playwright.sync_api import sync_playwright
 MODE = sys.argv[1]
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
-assert MODE in ("before", "after")
+assert MODE in ("before", "after", "production")
 SETUP = "My boss asked everyone to join a quick meeting about how to save time today."
 PUNCHLINE = "It lasted the entire afternoon."
 assert len((SETUP + " " + PUNCHLINE).split()) == 20
@@ -121,6 +123,8 @@ def check(browser, mock, width, height, theme, slug):
                            + page.locator(".another-button, .consent-choices button").all()):
                 box = button.bounding_box()
                 assert box["height"] >= 44 and box["width"] >= 44, box
+            for button in consent.get_by_role("button").all():
+                assert button.evaluate("e => e.scrollWidth <= e.clientWidth"), button.inner_text()
             page.keyboard.press("Tab")
             focus = page.locator(":focus-visible").first
             assert focus.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
@@ -128,9 +132,89 @@ def check(browser, mock, width, height, theme, slug):
         context.close()
 
 
-mock = ThreadingHTTPServer(("127.0.0.1", DB_PORT), Fixture)
-mock.long = False
-threading.Thread(target=mock.serve_forever, daemon=True).start()
+# Probe every animation frame, including the server-rendered, pre-hydration UI.
+# Delay the client bundles to make the first paint observable even on fast hosts.
+PROBE = """() => {
+    window.firstScreenFrames = [];
+    function sample() {
+        const bar = document.querySelector('.consent-panel');
+        const setup = document.querySelector('.random-card .reading-setup, .single-joke-card .reading-setup');
+        const rect = setup?.getBoundingClientRect();
+        window.firstScreenFrames.push({
+            bar: Boolean(bar && bar.getClientRects().length),
+            y: rect?.height && rect?.width ? rect.top : null,
+        });
+        requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+}"""
+
+
+def check_returning(browser, path, choice, theme):
+    context = browser.new_context(viewport={"width": 360, "height": 640}, color_scheme=theme,
+                                  reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.add_init_script(f"localStorage.setItem('jokezap-analytics-consent', {json.dumps(choice)}); ({PROBE})()")
+        page.route("**/_next/static/chunks/*.js", lambda route: (time.sleep(0.1), route.continue_()))
+        page.route("**/api/analytics", lambda route: route.fulfill(status=200, json={}))
+        page.goto(ORIGIN + path, wait_until="networkidle")
+        page.locator(".privacy-preferences").wait_for()
+        page.wait_for_timeout(300)
+        frames = page.evaluate("window.firstScreenFrames")
+        positions = [f["y"] for f in frames if f["y"] is not None]
+        print("production returning", path, choice, theme, "positions", sorted(set(positions)),
+              "visible bar frames", sum(f["bar"] for f in frames), flush=True)
+        assert len(positions) >= 2, frames
+        assert not any(f["bar"] for f in frames), "Consent bar flashed before hydration"
+        assert max(positions) - min(positions) <= 1, positions
+        assert page.locator(".consent-panel").count() == 0
+        assert page.locator(".privacy-preferences").evaluate(
+            "e => Boolean(document.querySelector('footer').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)"
+        )
+    finally:
+        context.close()
+
+
+def check_reopen(browser, choice):
+    context = browser.new_context(viewport={"width": 360, "height": 640}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.route("**/api/analytics", lambda route: route.fulfill(status=200, json={}))
+        page.goto(ORIGIN, wait_until="networkidle")
+        bar = page.locator(".consent-panel")
+        bar.get_by_role("button", name="Allow analytics" if choice == "accepted" else "No thanks").click()
+        bar.wait_for(state="hidden")
+        assert page.evaluate("localStorage.getItem('jokezap-analytics-consent')") == choice
+        page.get_by_role("button", name="Privacy preferences").click()
+        bar.wait_for()
+        assert page.evaluate("localStorage.getItem('jokezap-analytics-consent')") == "unknown"
+        assert bar.bounding_box()["y"] >= 0 and bar.bounding_box()["y"] + bar.bounding_box()["height"] <= 640
+        assert bar.get_by_role("button", name="Allow analytics").is_visible()
+        assert bar.get_by_role("button", name="No thanks").is_visible()
+        print("production reopen", choice, "passed", flush=True)
+    finally:
+        context.close()
+
+
+def check_blocked_storage(browser):
+    context = browser.new_context(viewport={"width": 360, "height": 640})
+    try:
+        page = context.new_page()
+        page.add_init_script("Object.defineProperty(window, 'localStorage', {get(){throw new DOMException('Blocked', 'SecurityError')}})")
+        page.goto(ORIGIN, wait_until="networkidle")
+        assert page.locator(".random-card .reading-setup").is_visible()
+        assert not page.locator(".consent-panel").is_visible()
+        print("production blocked storage passed", flush=True)
+    finally:
+        context.close()
+
+
+mock = None
+if MODE != "production":
+    mock = ThreadingHTTPServer(("127.0.0.1", DB_PORT), Fixture)
+    mock.long = False
+    threading.Thread(target=mock.serve_forever, daemon=True).start()
 env = {
     **os.environ,
     "NEXT_PUBLIC_SUPABASE_URL": f"http://127.0.0.1:{DB_PORT}",
@@ -139,9 +223,11 @@ env = {
     "JOKEZAP_APP_SECRET": "test-app-secret-at-least-thirty-two-characters",
     "NEXT_PUBLIC_SITE_URL": ORIGIN,
 }
+if MODE == "production":
+    env = {k: v for k, v in os.environ.items() if not k.startswith("NEXT_PUBLIC_")}
 with (OUT / "server.log").open("w") as log:
     server = subprocess.Popen([
-        "node", "node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1",
+        "node", "node_modules/next/dist/bin/next", "start" if MODE == "production" else "dev", "--hostname", "127.0.0.1",
         "--port", str(PORT),
     ], env=env, stdout=log, stderr=log)
     try:
@@ -157,6 +243,15 @@ with (OUT / "server.log").open("w") as log:
             browser = playwright.chromium.launch(
                 executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"],
             )
+            if MODE == "production":
+                for choice in ("accepted", "denied"):
+                    for theme in ("light", "dark"):
+                        for path in ("/", "/joke/meeting-about-meetings"):
+                            check_returning(browser, path, choice, theme)
+                    check_reopen(browser, choice)
+                check_blocked_storage(browser)
+                browser.close()
+                sys.exit(0)
             sizes = [(360, 640), (1280, 800)] if MODE == "before" else [
                 (360, 640), (390, 664), (1280, 800), (320, 640),
             ]
@@ -171,4 +266,5 @@ with (OUT / "server.log").open("w") as log:
     finally:
         server.terminate()
         server.wait(timeout=15)
-        mock.shutdown()
+        if mock is not None:
+            mock.shutdown()

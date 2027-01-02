@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
-import { AnalyticsConsent } from "./components/AnalyticsConsent";
+import { AnalyticsConsent, PrivacyPreferences } from "./components/AnalyticsConsent";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -59,17 +60,25 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("jokezap-theme")||"system"}catch{}`,
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("jokezap-theme")||"system"}catch{}try{document.documentElement.toggleAttribute("data-consent-known",(localStorage.getItem("jokezap-analytics-consent")??"unknown")!=="unknown")}catch{document.documentElement.setAttribute("data-consent-known","")}`,
           }}
         />
         <Suspense fallback={null}>
           <SiteHeader />
         </Suspense>
         <Suspense fallback={null}>
-          <AnalyticsConsent />
+          <AnalyticsConsent>
+            <p>
+              Allow optional analytics (including Google Analytics) to understand what readers enjoy? Reading and voting still work.{" "}
+              <Link className="text-link" href="/privacy">Privacy notice</Link>
+            </p>
+          </AnalyticsConsent>
         </Suspense>
         <Suspense fallback={null}>{children}</Suspense>
         <SiteFooter />
+        <Suspense fallback={null}>
+          <PrivacyPreferences />
+        </Suspense>
       </body>
     </html>
   );
