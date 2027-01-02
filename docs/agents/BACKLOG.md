@@ -3,15 +3,15 @@
 The single list of work. Claude maintains it; Codex reads it and does not change statuses.
 Rules: `AGENTS.md`. Order and release stages: `docs/ROADMAP.md`.
 
-**Next task for Codex: JZ-001.**
+**Next task for Codex: JZ-002.**
 
 Statuses: `TODO` (planned), `READY` (may start), `IN PROGRESS`, `IN REVIEW`, `CHANGES REQUESTED`, `DONE` (accepted and merged), `BLOCKED` (reason stated).
 Priorities: `P0` blocks the release or other work, `P1` needed for the release, `P2` valuable but can follow.
 
 | ID | Task | Priority | Status | Depends on |
 | --- | --- | --- | --- | --- |
-| JZ-001 | Automatic checks on every pull request | P0 | READY | None |
-| JZ-002 | Show a joke on the first screen | P0 | TODO | JZ-001 |
+| JZ-001 | Automatic checks on every pull request | P0 | DONE | None |
+| JZ-002 | Show a joke on the first screen | P0 | READY | JZ-001 |
 | JZ-003 | Correct 404 status and friendly error pages | P1 | TODO | JZ-001 |
 | JZ-004 | Editable joke titles and addresses | P1 | TODO | JZ-001 |
 | JZ-005 | Stable daily joke and no surprise dark jokes | P1 | TODO | JZ-001 |
@@ -44,7 +44,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 ## JZ-001: Automatic checks on every pull request
 
-**Priority:** P0 · **Status:** READY
+**Priority:** P0 · **Status:** DONE (pull request #16, 2 January 2027)
 
 **Goal:** Make every later review start from a verified, green branch.
 
@@ -61,17 +61,17 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 **Acceptance criteria**
 
-- [ ] The workflow is green on the task's own pull request.
-- [ ] `pnpm check` passes on a clean clone with no environment variables.
-- [ ] A deliberate lint error, type error and failing test each make the check fail (show this locally; do not leave them in the branch).
-- [ ] The compiled Analytics code still pushes `arguments`.
-- [ ] The report gives the exact check name, so the founder can require it on `main`.
+- [x] The workflow is green on the task's own pull request.
+- [x] `pnpm check` passes on a clean clone with no environment variables.
+- [x] A deliberate lint error, type error and failing test each make the check fail (show this locally; do not leave them in the branch).
+- [x] The compiled Analytics code still pushes `arguments`.
+- [x] The report gives the exact check name, so the founder can require it on `main`.
 
 **Testing:** Run `pnpm check` from a clean install. Record the run time of each step.
 
 ## JZ-002: Show a joke on the first screen
 
-**Priority:** P0 · **Status:** TODO
+**Priority:** P0 · **Status:** READY
 
 **Goal:** A first-time phone visitor reads a joke without scrolling or closing anything.
 
@@ -119,7 +119,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - [ ] A simulated database failure does not return 404.
 - [ ] The extra work per request is at most one small database read, and it is shared with the page where possible.
 
-**Testing:** HTTP status tests for every case, including the database failure.
+**Testing:** HTTP status tests for every case, including the database failure, against the production build (`next start`): the development server can answer differently.
 
 ## JZ-004: Editable joke titles and addresses
 
