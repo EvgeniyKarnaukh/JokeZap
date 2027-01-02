@@ -175,30 +175,24 @@ export function AnalyticsConsent() {
     window.dispatchEvent(new Event("jokezap-consent"));
   }
   if (privatePage) return null;
-  return (
-    <>
-      <button
-        type="button"
-        className="privacy-preferences"
-        onClick={() => choose("unknown")}
-      >
-        Privacy preferences
-      </button>
-      {consent === "unknown" && (
-        <aside className="consent-panel" aria-label="Analytics preferences">
-          <p>
-            May we use optional analytics, including Google Analytics, to understand
-            which jokes and topics readers enjoy? Reading and voting work without it.{" "}
-            <Link className="text-link" href="/privacy">
-              Privacy notice
-            </Link>
-          </p>
-          <div className="admin-controls">
-            <button onClick={() => choose("accepted")}>Allow analytics</button>
-            <button onClick={() => choose("denied")}>No thanks</button>
-          </div>
-        </aside>
-      )}
-    </>
+  return consent === "unknown" ? (
+    <aside className="consent-panel" aria-label="Analytics preferences">
+      <p>
+        Allow optional analytics (including Google Analytics) to understand what readers enjoy? Reading and voting still work.{" "}
+        <Link className="text-link" href="/privacy">Privacy notice</Link>
+      </p>
+      <div className="consent-choices">
+        <button onClick={() => choose("accepted")}>Allow analytics</button>
+        <button onClick={() => choose("denied")}>No thanks</button>
+      </div>
+    </aside>
+  ) : (
+    <button
+      type="button"
+      className="privacy-preferences"
+      onClick={() => choose("unknown")}
+    >
+      Privacy preferences
+    </button>
   );
 }

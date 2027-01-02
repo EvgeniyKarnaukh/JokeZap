@@ -2020,3 +2020,179 @@ fieldset {
     grid-row: 3;
   }
 }
+
+/* The first joke is the reader's first screen, not an introduction or overlay. */
+.home-feed {
+  padding-top: 16px;
+}
+.home-feed .random-reader {
+  margin: 0 0 20px;
+}
+.home-feed .reading-intro {
+  padding-block: 12px;
+}
+.home-feed h1 {
+  font-size: clamp(24px, 4vw, 36px);
+  letter-spacing: -0.8px;
+}
+.home-feed .random-heading {
+  margin-bottom: 8px;
+}
+.random-heading .another-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.single-page {
+  padding-top: 16px;
+}
+.single-page .breadcrumbs {
+  margin-bottom: 10px;
+}
+.single-joke-card {
+  min-height: 0;
+  margin-top: 0;
+  padding: 24px;
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+.single-joke-card .eyebrow {
+  margin: 0 0 6px;
+}
+.single-joke-card h1.single-title {
+  font-size: 22px;
+}
+.home-feed .joke-actions .action-button,
+.single-joke-card .joke-actions .action-button {
+  color: var(--ink);
+}
+.consent-panel {
+  position: static;
+  max-width: none;
+  margin: 0;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+}
+.consent-panel p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.consent-panel .text-link {
+  text-decoration: underline;
+}
+.consent-choices {
+  display: flex;
+  gap: 8px;
+}
+.consent-choices button {
+  min-width: 44px;
+  flex: 1;
+  white-space: nowrap;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 650;
+}
+.privacy-preferences {
+  margin: 4px auto;
+  min-height: 28px;
+}
+.site-header .main-nav .mobile-search-link {
+  display: none;
+}
+@media (max-width: 760px) {
+  .site-header {
+    min-height: 0;
+  }
+  .header-inner {
+    padding-block: 4px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 8px;
+  }
+  .site-header .header-button {
+    min-height: 44px;
+  }
+  .site-header .main-nav {
+    justify-content: flex-start;
+    gap: 0 10px;
+  }
+  .site-header .main-nav a {
+    min-height: 44px;
+  }
+  .site-header .main-nav .mobile-search-link {
+    display: inline-flex;
+  }
+  .header-search {
+    display: none;
+  }
+  .home-feed,
+  .single-page {
+    width: calc(100% - 24px);
+    padding-top: 8px;
+  }
+  .home-feed .random-heading {
+    gap: 6px;
+  }
+  .home-feed .random-card,
+  .single-joke-card {
+    padding: 12px;
+  }
+  .single-page .breadcrumbs {
+    margin-bottom: 6px;
+  }
+  .single-joke-card h1.single-title {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .home-feed .reading-setup,
+  .home-feed .reading-punchline,
+  .single-joke-card .reading-setup,
+  .single-joke-card .reading-punchline {
+    font-size: 19px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .home-feed .reading-setup,
+  .single-joke-card .reading-setup {
+    margin: 6px 0 2px;
+  }
+  .home-feed .reading-punchline,
+  .single-joke-card .reading-punchline {
+    margin: 4px 0 10px;
+  }
+  .home-feed .reveal-option,
+  .single-joke-card .reveal-option {
+    min-height: 36px;
+  }
+  .home-feed .rating-control button,
+  .single-joke-card .rating-control button {
+    min-width: 44px;
+    padding: 5px 7px;
+  }
+  .home-feed .random-card .joke-actions,
+  .single-joke-card .joke-actions {
+    margin-block: 8px;
+    gap: 6px;
+  }
+  .home-feed .joke-actions .action-button,
+  .single-joke-card .joke-actions .action-button {
+    min-width: 44px;
+  }
+  .home-feed .share-options,
+  .single-joke-card .share-options {
+    left: 0;
+    right: auto;
+    max-width: calc(100vw - 120px);
+  }
+}

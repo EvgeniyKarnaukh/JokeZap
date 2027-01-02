@@ -65,11 +65,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <SiteHeader />
         </Suspense>
-        <Suspense fallback={null}>{children}</Suspense>
-        <SiteFooter />
         <Suspense fallback={null}>
           <AnalyticsConsent />
         </Suspense>
+        <Suspense fallback={null}>{children}</Suspense>
+        <SiteFooter />
       </body>
     </html>
   );
