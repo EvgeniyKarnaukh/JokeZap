@@ -27,6 +27,7 @@ function googlePageView(path: string) {
   if (!w.gtag) {
     const dataLayer = (w.dataLayer ??= []);
     w.gtag = function () {
+      // eslint-disable-next-line prefer-rest-params -- Google gtag requires the arguments object, not an array.
       dataLayer.push(arguments);
     };
     w.gtag("consent", "default", {
