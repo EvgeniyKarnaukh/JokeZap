@@ -67,7 +67,7 @@ The Supabase project is shared with other products.
 - The joke comes first: nothing may delay or cover it.
 - Reading never requires an account.
 - No fabricated votes, reviews, counters or activity. AI scores are internal and never shown as reader ratings.
-- Jokes reach the queue only through the agreed production process or from an administrator. Codex does not write, import or approve jokes unless its task says so.
+- Jokes reach the queue only through the agreed production process or from an administrator. Writing jokes is separate from backlog tasks: do not add jokes in a code task unless it says so.
 - Existing public URLs keep working. A changed URL needs a permanent redirect.
 - No new runtime dependency or paid service without approval in the task.
 - User-visible text is natural English.

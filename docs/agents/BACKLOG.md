@@ -16,7 +16,7 @@ Priorities: `P0` blocks the release or other work, `P1` needed for the release, 
 | JZ-004 | Editable joke titles and addresses | P1 | TODO | JZ-001 |
 | JZ-005 | Stable daily joke and no surprise dark jokes | P1 | TODO | JZ-001 |
 | JZ-006 | Find and manage any joke in the admin | P1 | TODO | JZ-001, JZ-004 |
-| JZ-007 | Import approved jokes without SQL | P1 | TODO | JZ-004, JZ-006 |
+| JZ-007 | Import jokes without SQL | P1 | TODO | JZ-006, JZ-018 |
 | JZ-008 | Small corrections keep votes and date | P1 | TODO | JZ-001, JZ-004 |
 | JZ-009 | Keep readers and the administrator signed in | P2 | TODO | JZ-001 |
 | JZ-010 | Trustworthy analytics | P1 | TODO | JZ-001 |
@@ -26,13 +26,21 @@ Priorities: `P0` blocks the release or other work, `P1` needed for the release, 
 | JZ-014 | Email subscriptions: final checks and activation | P2 | BLOCKED | Founder decision and setup |
 | JZ-015 | Faster pages with fewer database calls | P1 | TODO | JZ-003, JZ-005 |
 | JZ-016 | Better search | P2 | TODO | JZ-004; real search data is helpful first |
-| JZ-017 | Public voting on new jokes | P1 | TODO | JZ-004, JZ-006 |
+| JZ-017 | One rating for every joke, best first | P1 | TODO | JZ-004, JZ-005, JZ-006 |
+| JZ-018 | A queue the founder controls, with a day to cancel | P1 | TODO | JZ-004, JZ-006 |
 
-Jokes come from readers and from us, and readers' votes pick the best (JZ-017). How we write and compare our own jokes is handled outside this backlog.
-The founder wants three jokes a day. Turn this on in the existing schedule (one joke every 480 minutes) once enough approved jokes are queued; about 60 is suggested.
-Categories may be added when approved jokes need them.
+How jokes reach the site, agreed with the founder on 2 January 2027:
 
-Not planned yet: moving jokes to the main feed automatically by votes, which waits for enough real votes, and a publication date for a single joke, which waits for evidence that the shared schedule is not enough.
+1. **The founder** adds jokes and orders the queue; they go out on schedule.
+2. **Readers** send jokes. After a check for abuse and offensive language, they are published at once in “New” (JZ-017).
+3. **Claude and Codex** compete to write the best jokes. The winners go straight to the queue and wait at least a day, so the founder can cancel any of them (JZ-018).
+
+After publication, one rating covers all jokes: best first, with new ones mixed in. Writing and comparing our own jokes happens outside this backlog.
+
+The target is three jokes a day: one every 480 minutes in the existing schedule, turned on once about 60 jokes are queued. Claude and Codex jokes join the queue only after JZ-018, which protects the founder's day to cancel.
+Categories may be added when jokes need them.
+
+Not planned yet: a publication date for a single joke, which waits for evidence that the shared schedule is not enough.
 
 ## JZ-001: Automatic checks on every pull request
 
@@ -192,29 +200,29 @@ Not planned yet: moving jokes to the main feed automatically by votes, which wai
 
 **Testing:** HTTP tests for filters, pagination and access, using at least 500 mock jokes.
 
-## JZ-007: Import approved jokes without SQL
+## JZ-007: Import jokes without SQL
 
 **Priority:** P1 · **Status:** TODO
 
-**Goal:** The founder can add an approved batch in minutes.
+**Goal:** A batch of jokes reaches the queue in minutes.
 
 **Functionality**
 
 - Accept pasted or uploaded CSV with setup, punchline, category, title, address, keywords and tone.
 - Show a preview that marks invalid rows, exact duplicates and close duplicates of existing jokes before anything is saved.
-- Save approved rows to the queue, never straight to the main feed. Once JZ-017 exists, the administrator can choose its “New jokes” section instead.
+- Save accepted rows to the queue, never straight to the public site. Ask whether the batch is the administrator's or from Claude and Codex; the second kind gets the one-day wait from JZ-018.
 - Accept stories of several paragraphs as well as one-liners, and keep their line breaks.
 
 **Boundaries:** Admin only. No AI calls and no scoring.
 
-**Dependencies:** JZ-004, JZ-006
+**Dependencies:** JZ-006, JZ-018
 
 **Acceptance criteria**
 
 - [ ] A batch of 120 valid rows imports in one step and appears in the queue in order.
 - [ ] Repeating the import creates no duplicates.
 - [ ] One bad row is reported by number and does not corrupt the others.
-- [ ] Nothing reaches the main feed through the import, and nothing becomes public unless the administrator chose “New jokes”.
+- [ ] Nothing becomes public through the import itself, and a Claude and Codex batch gets its one-day wait.
 
 **Testing:** Parser tests (quotes, line breaks, Unicode, oversized input), duplicate tests and an access test.
 
@@ -446,34 +454,62 @@ Not planned yet: moving jokes to the main feed automatically by votes, which wai
 
 **Testing:** PGlite tests with a fixed set of queries and expected results.
 
-## JZ-017: Public voting on new jokes
+## JZ-017: One rating for every joke, best first
 
 **Priority:** P1 · **Status:** TODO
 
-**Goal:** Readers help choose which new jokes reach the main feed.
+**Goal:** Readers' votes decide what people see first, whoever wrote the joke.
 
 **Functionality**
 
-- Add a public “New jokes” section for candidates: moderated reader suggestions and jokes we add. Today an accepted suggestion goes straight to the queue, and only published jokes accept votes.
-- Anyone can vote there without an account, with the same scale, limits and rules as in the main feed, whoever wrote the joke.
-- Votes stay with the joke when it moves to the main feed.
-- Order candidates by a score that accounts for the number of votes, so a single vote cannot lead the list. Give candidates with few votes a fair share of views.
-- In the admin, list candidates with score and votes, and let the administrator queue, keep or reject each one.
-- When accepting a suggestion, the administrator chooses “New jokes” or the queue.
+- An accepted reader joke is published at once in the “New” section, without waiting in the queue. Today it goes to the queue. The moderator checks it for abuse and offensive language first.
+- “New” shows recent jokes from every author, and every joke there can be voted on. Jokes from the queue appear there too when they are published.
+- Use one rating for all jokes, with the same scale, limits and rules. Votes stay with the joke. Show who wrote it, but never let authorship affect its position.
+- Make best first the default order of the home feed, using the existing score that accounts for the number of votes.
+- Mix new jokes with few votes into the best ones at regular places, labelled as new, so that they are seen and rated.
+- Until a reader joke has enough votes (10 by default, changeable in the admin), keep it `noindex` and out of the sitemap, daily joke and emails.
 
-**Boundaries:** No automatic promotion: the administrator decides. No comments, author rankings or rewards. AI scores are never shown or counted as votes. The applied migrations are not edited.
+**Boundaries:** No separate promotion step and no second rating system. No comments, author rankings or rewards. AI scores are never shown or counted as votes. Applied migrations are not edited.
+
+**Dependencies:** JZ-004, JZ-005, JZ-006
+
+**Acceptance criteria**
+
+- [ ] A reader joke is not public anywhere before a moderator accepts it, including through the public database key. After acceptance it appears in “New” within two minutes.
+- [ ] Two jokes with the same votes and dates rank equally whoever wrote them, apart from a fixed tie-break that ignores the author.
+- [ ] A joke with a single vote of 5 does not rank above one with many high votes.
+- [ ] The first page of the home feed always contains some jokes with few votes when such jokes exist, and never repeats a joke across pages during one visit.
+- [ ] A reader can vote once per joke and change that vote; rate limits apply.
+- [ ] A reader joke below the vote threshold is in none of the places listed above, and joins them after reaching it.
+- [ ] The administrator can archive any joke, which removes it from every public list, and restore it.
+- [ ] The migration reruns safely, leaves existing jokes and votes unchanged, and the site works before it is applied.
+
+**Testing:** PGlite tests for access, votes, ranking and the threshold; HTTP tests for pagination, mixing and each excluded place; screenshots as `AGENTS.md` requires.
+
+## JZ-018: A queue the founder controls, with a day to cancel
+
+**Priority:** P1 · **Status:** TODO
+
+**Goal:** The founder runs the queue alone, and jokes written by Claude and Codex never appear before there was time to cancel them.
+
+**Functionality**
+
+- Record where each queued joke came from: the administrator, or Claude and Codex. Show it in the queue.
+- A joke from Claude and Codex cannot be published on schedule until at least 24 hours after it entered the queue. If its turn comes sooner, the next allowed joke goes out and it keeps its place. Jokes added by the administrator have no such wait.
+- Show when each joke is expected to go out, and until when a waiting one is held.
+- Let the administrator cancel a joke in one action and undo it, move it to the top or to any position, and publish any joke at once.
+
+**Boundaries:** Queue, its publishing function and admin page. The pause switch, batch size and interval keep working as today. No email or other notifications.
 
 **Dependencies:** JZ-004, JZ-006
 
 **Acceptance criteria**
 
-- [ ] A suggestion is not public anywhere before an administrator accepts it, including through the public database key.
-- [ ] A reader can vote once per candidate and change that vote; rate limits apply.
-- [ ] A candidate with one vote of 5 does not rank above one with many high votes.
-- [ ] Every candidate gets views: in a simulated run, those with the fewest votes appear on the first page regularly.
-- [ ] Queueing and publishing a candidate keeps its votes, title and address.
-- [ ] Candidates are `noindex` and never appear in the sitemap, main feed, search, random, daily joke or emails.
-- [ ] A rejected candidate disappears from public view and can be restored by the administrator.
-- [ ] The migration reruns safely, leaves existing jokes and votes unchanged, and the site works before it is applied.
+- [ ] The schedule never publishes a Claude and Codex joke less than 24 hours after it was queued, whatever its position.
+- [ ] Editing or moving a joke does not shorten its wait; returning a cancelled one to the queue starts a new wait.
+- [ ] A held joke at the top does not stop the schedule while another joke may go out.
+- [ ] A cancelled joke is never published by the schedule, even when cancelled at the same moment the schedule runs.
+- [ ] Expected times match what the schedule then does in a simulated week at three jokes a day.
+- [ ] The migration reruns safely, and existing queued jokes count as the administrator's.
 
-**Testing:** PGlite tests for access rules, votes, ordering and every status change; HTTP tests for each place candidates must not appear; screenshots as `AGENTS.md` requires.
+**Testing:** PGlite tests with controlled times for holding, order, cancelling and simultaneous runs; HTTP tests for admin access.

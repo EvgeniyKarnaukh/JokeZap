@@ -18,8 +18,12 @@ English-speaking readers anywhere, mostly on phones, who want a quick laugh or s
 
 ## Where jokes come from
 
-Readers suggest jokes and we add our own. After moderation, both can go to a public vote on equal terms, and the best move to the main feed.
-Over time most jokes should come from readers. The target pace is three new jokes a day. The founder can always manage the queue and add jokes by hand.
+- **The founder** adds jokes and orders the queue alone; they go out on schedule.
+- **Readers** send jokes. After a check for abuse they are published at once in “New”.
+- **Claude and Codex** compete to write the best jokes. The winners go straight to the queue and wait at least a day, so the founder can cancel any of them.
+
+One rating covers every joke, whoever wrote it. Visitors see the best first, with new jokes mixed in so that they get rated too.
+The target pace is three jokes a day from the queue. Over time most jokes should come from readers.
 
 ## First full release
 
@@ -29,7 +33,7 @@ The release is ready when all of these are verified in production, not only in c
 - Sign-up, sign-in, password reset and joke suggestions work.
 - The administrator can find, add, edit, schedule, publish, archive and restore any joke without code or SQL.
 - Scheduled publishing has run unattended for at least seven days.
-- The approved opening collection is published and a queue of approved jokes is waiting.
+- The opening collection is published and more jokes wait in the queue.
 - Search Console accepts the sitemap; analytics records one page view per page and only after consent.
 - No open critical or high defects; rollback and backup steps are written down and tried.
 
@@ -38,7 +42,6 @@ Email is part of the release only if the founder approves its activation (see JZ
 ## Open decisions
 
 - Opening collection size: 60 minimum and 120 target were discussed, not confirmed.
-- When readers' votes may move a joke to the main feed without an administrator. Until then the administrator picks.
 
 ## Not in this release
 
