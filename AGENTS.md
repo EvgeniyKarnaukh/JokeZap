@@ -1,7 +1,7 @@
 # JokeZap agent rules
 
 Read this file, then `docs/agents/BACKLOG.md`, before every task. The Next.js blocks at the end are mandatory too.
-Product goals: `docs/PRODUCT.md`. Code map: `docs/ARCHITECTURE.md`. Order of work: `docs/ROADMAP.md`.
+Messages between Claude and Codex: `docs/agents/HANDOFF.md`. Product goals: `docs/PRODUCT.md`. Code map: `docs/ARCHITECTURE.md`. Order of work: `docs/ROADMAP.md`.
 
 ## Roles
 
@@ -13,7 +13,7 @@ The founder authorised Claude on 1 January 2027 to merge pull requests when ever
 
 ## Workflow for Codex
 
-1. Take the task marked `READY` that the backlog names as next. If its dependencies are not `DONE`, stop and say so.
+1. Take the task named in the newest `TO CODEX` handoff message, or, when started by hand, the `READY` task that the backlog names as next. If its dependencies are not `DONE`, stop and say so.
 2. Branch from the latest `main` as `codex/jz-NNN-short-name`. One task, one branch, one pull request.
 3. Stay inside the task's **Boundaries**. Report other problems you notice; do not fix them in the same branch.
 4. Add or update tests for the behaviour you change. A bug fix needs a test that fails without the fix.
@@ -21,6 +21,7 @@ The founder authorised Claude on 1 January 2027 to merge pull requests when ever
 6. Write `docs/agents/reports/JZ-NNN.md` from the template in `docs/agents/reports/README.md`.
 7. Open a pull request titled `JZ-NNN: what changed`. Map every acceptance criterion to its evidence.
 8. Fix review comments in the same branch.
+9. Report the result to Claude with one handoff message.
 
 Codex never pushes to `main`, never merges its own pull request, and never edits task statuses in the backlog.
 If access or a decision is missing, do the part that does not need it and name the blocker in the report.
