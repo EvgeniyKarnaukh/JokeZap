@@ -17,6 +17,7 @@ export async function SiteHeader() {
           )}
           <Link href="/saved">Saved</Link>
           <Link href="/submit">Suggest a joke</Link>
+          <Link className="mobile-search-link" href="/search">Search</Link>
         </nav>
         <Link className="header-button" href="/random">
           🎲 Random

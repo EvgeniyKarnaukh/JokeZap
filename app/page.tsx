@@ -44,19 +44,17 @@ async function HomeContent({ searchParams }: Props) {
       ? await readRandom([], true).catch(() => undefined)
       : undefined;
   return (
-    <main className="page-width feed-page">
+    <main className="page-width feed-page home-feed">
+      {daily && <RandomJoke initial={daily} daily />}
       <header className="reading-intro">
         <p className="eyebrow">A LITTLE LAUGH GOES A LONG WAY</p>
         <h1>
-          Find your kind
-          <br />
-          of funny.
+          Find your kind of funny.
         </h1>
         <p className="feed-description">
           Good jokes. Thoughtfully picked. Yours to share.
         </p>
       </header>
-      {daily && <RandomJoke initial={daily} daily />}
       <nav className="filter-links" id="topics" aria-label="Joke categories">
         <Link className="filter-pill is-active" href="/">
           All jokes

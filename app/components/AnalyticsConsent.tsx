@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import Link from "next/link";
 const key = "jokezap-analytics-consent";
 const googleId = "G-SCS7S9Y3ED";
 const googleDisableKey = "ga-disable-G-SCS7S9Y3ED";
@@ -78,17 +77,20 @@ function snapshot() {
     return "denied";
   }
 }
-export function AnalyticsConsent() {
+function isPrivate(path: string) {
+  return /^\/(admin|account|api|unsubscribe|submit)(\/|$)|^\/subscribe\/(confirm|manage)/.test(path);
+}
+
+export function AnalyticsConsent({ children }: { children: ReactNode }) {
   const consent = useSyncExternalStore(subscribe, snapshot, () => "unknown"),
     path = usePathname(),
     params = useSearchParams(),
     last = useRef(""),
     googleLast = useRef("");
-  const privatePage =
-    /^\/(admin|account|api|unsubscribe|submit)(\/|$)|^\/subscribe\/(confirm|manage)/.test(
-      path,
-    );
+  const privatePage = isPrivate(path);
   useEffect(() => {
+    // Keep the pre-hydration marker until the returning-reader bar is unmounted.
+    if (consent !== "unknown") document.documentElement.removeAttribute("data-consent-known");
     const allowed =
       consent === "accepted" &&
       !privatePage &&
@@ -158,47 +160,47 @@ export function AnalyticsConsent() {
       /* Reading remains available if browser storage is disabled. */
     }
   }, [consent, path, params, privatePage]);
-  function choose(value: string) {
-    if (value !== "accepted") disableGoogle();
-    try {
-      localStorage.setItem(key, value);
-      if (value !== "accepted") {
-        sessionStorage.removeItem("jokezap-session");
-        sessionStorage.removeItem("jokezap-attribution");
-        void fetch("/api/analytics", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: '{"consent":false}',
-        }).catch(() => undefined);
-      }
-    } catch {}
-    window.dispatchEvent(new Event("jokezap-consent"));
-  }
-  if (privatePage) return null;
+  if (privatePage || consent !== "unknown") return null;
   return (
-    <>
-      <button
-        type="button"
-        className="privacy-preferences"
-        onClick={() => choose("unknown")}
-      >
-        Privacy preferences
-      </button>
-      {consent === "unknown" && (
-        <aside className="consent-panel" aria-label="Analytics preferences">
-          <p>
-            May we use optional analytics, including Google Analytics, to understand
-            which jokes and topics readers enjoy? Reading and voting work without it.{" "}
-            <Link className="text-link" href="/privacy">
-              Privacy notice
-            </Link>
-          </p>
-          <div className="admin-controls">
-            <button onClick={() => choose("accepted")}>Allow analytics</button>
-            <button onClick={() => choose("denied")}>No thanks</button>
-          </div>
-        </aside>
-      )}
-    </>
+    <aside className="consent-panel" aria-label="Analytics preferences">
+      {children}
+      <div className="consent-choices">
+        <button onClick={() => choose("accepted")}>Allow analytics</button>
+        <button onClick={() => choose("denied")}>No thanks</button>
+      </div>
+    </aside>
+  );
+}
+
+function choose(value: string) {
+  if (value !== "accepted") disableGoogle();
+  try {
+    localStorage.setItem(key, value);
+    if (value !== "accepted") {
+      sessionStorage.removeItem("jokezap-session");
+      sessionStorage.removeItem("jokezap-attribution");
+      void fetch("/api/analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: '{"consent":false}',
+      }).catch(() => undefined);
+    }
+  } catch {}
+  window.dispatchEvent(new Event("jokezap-consent"));
+}
+
+export function PrivacyPreferences() {
+  if (isPrivate(usePathname())) return null;
+  return (
+    <button
+      type="button"
+      className="privacy-preferences"
+      onClick={() => {
+        choose("unknown");
+        requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(".consent-choices button")?.focus());
+      }}
+    >
+      Privacy preferences
+    </button>
   );
 }
