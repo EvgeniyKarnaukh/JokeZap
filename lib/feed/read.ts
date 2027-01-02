@@ -6,6 +6,7 @@ import { readerReady, modulesReady } from "../modules";
 import { defaultLocale } from "../queue/types";
 import {
   PAGE_SIZE,
+  feedConstraints,
   localFeed,
   searchTerm,
   type FeedOptions,
@@ -63,13 +64,11 @@ export async function readFeed(options: FeedOptions): Promise<FeedPage> {
     ? fields +
       ",revision,share_count,popularity_score,author:joke_profiles(handle,display_name,avatar)"
     : fields;
-  const params = new URLSearchParams({
+  const params = feedConstraints(options, snapshot);
+  const pagination = new URLSearchParams({
     select: options.collection
       ? select + ",joke_collection_items!inner(collection_id)"
       : select,
-    locale: `eq.${defaultLocale}`,
-    status: "eq.published",
-    published_at: `lte.${snapshot}`,
     order: ["popular", "week", "month"].includes(options.sort)
       ? ready
         ? "popularity_score.desc,vote_count.desc,published_at.desc,id.desc"
@@ -80,27 +79,9 @@ export async function readFeed(options: FeedOptions): Promise<FeedPage> {
     limit: String(PAGE_SIZE + 1),
     offset: String((options.page - 1) * PAGE_SIZE),
   });
+  for (const [key, value] of pagination) params.set(key, value);
   if (reader)
     params.set("select", params.get("select") + ",word_count,length_kind,tone");
-  if (options.length) params.set("length_kind", `eq.${options.length}`);
-  if (options.tone) params.set("tone", `eq.${options.tone}`);
-  if (["week", "month"].includes(options.sort))
-    params.set(
-      "and",
-      `(published_at.gte.${new Date(Date.parse(snapshot) - (options.sort === "week" ? 7 : 30) * 86400000).toISOString()})`,
-    );
-  if (options.collection)
-    params.set(
-      "joke_collection_items.collection_id",
-      `eq.${options.collection}`,
-    );
-  if (options.author) params.set("author_id", `eq.${options.author}`);
-  if (options.category) params.set("category", `eq.${options.category}`);
-  if (term)
-    params.set(
-      "or",
-      `(setup.ilike.*${term}*,punchline.ilike.*${term}*,keywords.cs.{${term}})`,
-    );
   try {
     const labels = await getCategories();
     const items = (await publicRequest(params)).map((item) => ({

@@ -2195,3 +2195,24 @@ html[data-consent-known] .consent-panel {
     max-width: calc(100vw - 120px);
   }
 }
+
+/* Only the not-found and unexpected-error screens. */
+.route-message {
+  max-width: 720px;
+  min-height: 45vh;
+}
+.route-message .reading-joke {
+  margin-block: 12px;
+  padding-block: 8px;
+}
+.route-message .reading-setup,
+.route-message .reading-punchline {
+  margin-block: 8px;
+
+}
+.route-message .filter-pill {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
