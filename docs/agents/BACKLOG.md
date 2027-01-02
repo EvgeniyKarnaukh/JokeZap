@@ -3,7 +3,7 @@
 The single list of work. Claude maintains it; Codex reads it and does not change statuses.
 Rules: `AGENTS.md`. Order and release stages: `docs/ROADMAP.md`.
 
-**Next task for Codex: JZ-002.**
+**Next task for Codex: JZ-003.**
 
 Statuses: `TODO` (planned), `READY` (may start), `IN PROGRESS`, `IN REVIEW`, `CHANGES REQUESTED`, `DONE` (accepted and merged), `BLOCKED` (reason stated).
 Priorities: `P0` blocks the release or other work, `P1` needed for the release, `P2` valuable but can follow.
@@ -11,8 +11,8 @@ Priorities: `P0` blocks the release or other work, `P1` needed for the release, 
 | ID | Task | Priority | Status | Depends on |
 | --- | --- | --- | --- | --- |
 | JZ-001 | Automatic checks on every pull request | P0 | DONE | None |
-| JZ-002 | Show a joke on the first screen | P0 | READY | JZ-001 |
-| JZ-003 | Correct 404 status and friendly error pages | P1 | TODO | JZ-001 |
+| JZ-002 | Show a joke on the first screen | P0 | DONE | JZ-001 |
+| JZ-003 | Correct 404 status and friendly error pages | P1 | READY | JZ-001 |
 | JZ-004 | Editable joke titles and addresses | P1 | TODO | JZ-001 |
 | JZ-005 | Stable daily joke and no surprise dark jokes | P1 | TODO | JZ-001 |
 | JZ-006 | Find and manage any joke in the admin | P1 | TODO | JZ-001, JZ-004 |
@@ -71,7 +71,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 ## JZ-002: Show a joke on the first screen
 
-**Priority:** P0 · **Status:** READY
+**Priority:** P0 · **Status:** DONE (pull request #20, 2 January 2027)
 
 **Goal:** A first-time phone visitor reads a joke without scrolling or closing anything.
 
@@ -88,17 +88,17 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 **Acceptance criteria**
 
-- [ ] At 360x640 and 390x664, on a first visit, a joke of up to 20 words is fully visible, punchline included, with the consent bar showing.
-- [ ] A longer joke shows at least its first three lines.
-- [ ] The joke page `/joke/[slug]` meets the same two conditions.
-- [ ] No horizontal scrolling at 320 px. Keyboard focus stays visible in both themes.
-- [ ] Client JavaScript on the home page does not grow.
+- [x] At 360x640 and 390x664, on a first visit, a joke of up to 20 words is fully visible, punchline included, with the consent bar showing.
+- [x] A longer joke shows at least its first three lines.
+- [x] The joke page `/joke/[slug]` meets the same two conditions.
+- [x] No horizontal scrolling at 320 px. Keyboard focus stays visible in both themes.
+- [x] Client JavaScript on the home page does not grow.
 
 **Testing:** A browser check of element positions at both sizes with empty storage, plus before and after screenshots in both themes.
 
 ## JZ-003: Correct 404 status and friendly error pages
 
-**Priority:** P1 · **Status:** TODO
+**Priority:** P1 · **Status:** READY
 
 **Goal:** Missing pages tell readers and search engines the truth.
 
@@ -416,6 +416,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - Cache public reads with the framework's cache and refresh them when content changes, including jokes published by the database schedule.
 - Replace per-topic counts with one query.
 - Keep votes and personal data out of shared caches.
+- Stop the footer from jumping while the page content streams in. Today it is drawn first and then pushed down.
 
 **Boundaries:** Public read code. No extra cache service. Recommend a region change if it helps; do not make it.
 
@@ -427,6 +428,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - [ ] A newly published joke appears within two minutes; an archived one disappears within two minutes.
 - [ ] Ratings shown after voting are correct.
 - [ ] On a simulated slow phone, the largest content appears within 2.5 seconds on home and joke pages.
+- [ ] Cumulative layout shift on home and joke pages stays below 0.1 in every one of five production-build loads.
 
 **Testing:** Call counts from the mock server before and after, freshness tests, and three lab speed runs per page.
 
