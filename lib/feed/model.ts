@@ -80,6 +80,41 @@ export function parseFeedOptions(params: URLSearchParams): FeedOptions {
   };
 }
 
+// Keep page validation and the lightweight pre-stream probe in sync.
+export function parsePageOptions(values: URLSearchParams, category?: string) {
+  const params = new URLSearchParams();
+  for (const key of ["page", "sort", "q", "length", "tone"]) {
+    const value = values.get(key);
+    if (value !== null) params.set(key, value);
+  }
+  if (category) params.set("category", category);
+  return parseFeedOptions(params);
+}
+
+// All constraints affecting membership (ordering does not affect existence).
+export function feedConstraints(options: FeedOptions, snapshot: string) {
+  const params = new URLSearchParams({
+    locale: "eq.en",
+    status: "eq.published",
+    published_at: `lte.${snapshot}`,
+  });
+  if (options.length) params.set("length_kind", `eq.${options.length}`);
+  if (options.tone) params.set("tone", `eq.${options.tone}`);
+  if (["week", "month"].includes(options.sort))
+    params.set(
+      "and",
+      `(published_at.gte.${new Date(Date.parse(snapshot) - (options.sort === "week" ? 7 : 30) * 86400000).toISOString()})`,
+    );
+  if (options.collection)
+    params.set("joke_collection_items.collection_id", `eq.${options.collection}`);
+  if (options.author) params.set("author_id", `eq.${options.author}`);
+  if (options.category) params.set("category", `eq.${options.category}`);
+  const term = searchTerm(options.query ?? "");
+  if (term)
+    params.set("or", `(setup.ilike.*${term}*,punchline.ilike.*${term}*,keywords.cs.{${term}})`);
+  return params;
+}
+
 export function pageHref(
   base: string,
   page: number,
