@@ -44,7 +44,7 @@ Accepted reader suggestions become queued jokes with the slug `reader-<id>`.
 
 `cacheComponents` is on. Pages send a static shell, then stream content from Suspense boundaries.
 Database reads currently use `no-store`, so every visit queries Supabase.
-Once streaming starts the HTTP status is fixed: `notFound()` inside a boundary returns 200 with `noindex` (JZ-003).
+Once streaming starts the HTTP status is fixed, so `proxy.ts` decides it first: one small public read returns 404 for a missing page and 503 when the database fails. Add new public routes to its matcher. `notFound()` inside a boundary is only a fallback and returns 200 with `noindex`.
 
 ## Analytics
 

@@ -3,7 +3,7 @@
 The single list of work. Claude maintains it; Codex reads it and does not change statuses.
 Rules: `AGENTS.md`. Order and release stages: `docs/ROADMAP.md`.
 
-**Next task for Codex: JZ-003.**
+**Next task for Codex: JZ-004.**
 
 Statuses: `TODO` (planned), `READY` (may start), `IN PROGRESS`, `IN REVIEW`, `CHANGES REQUESTED`, `DONE` (accepted and merged), `BLOCKED` (reason stated).
 Priorities: `P0` blocks the release or other work, `P1` needed for the release, `P2` valuable but can follow.
@@ -12,8 +12,8 @@ Priorities: `P0` blocks the release or other work, `P1` needed for the release, 
 | --- | --- | --- | --- | --- |
 | JZ-001 | Automatic checks on every pull request | P0 | DONE | None |
 | JZ-002 | Show a joke on the first screen | P0 | DONE | JZ-001 |
-| JZ-003 | Correct 404 status and friendly error pages | P1 | READY | JZ-001 |
-| JZ-004 | Editable joke titles and addresses | P1 | TODO | JZ-001 |
+| JZ-003 | Correct 404 status and friendly error pages | P1 | DONE | JZ-001 |
+| JZ-004 | Editable joke titles and addresses | P1 | READY | JZ-001 |
 | JZ-005 | Stable daily joke and no surprise dark jokes | P1 | TODO | JZ-001 |
 | JZ-006 | Find and manage any joke in the admin | P1 | TODO | JZ-001, JZ-004 |
 | JZ-007 | Import jokes without SQL | P1 | TODO | JZ-006, JZ-018 |
@@ -98,7 +98,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 ## JZ-003: Correct 404 status and friendly error pages
 
-**Priority:** P1 · **Status:** READY
+**Priority:** P1 · **Status:** DONE (pull request #22, 2 January 2027)
 
 **Goal:** Missing pages tell readers and search engines the truth.
 
@@ -115,15 +115,15 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 
 **Acceptance criteria**
 
-- [ ] Each case listed above returns 404 over HTTP; valid pages return 200.
-- [ ] A simulated database failure does not return 404.
-- [ ] The extra work per request is at most one small database read, and it is shared with the page where possible.
+- [x] Each case listed above returns 404 over HTTP; valid pages return 200.
+- [x] A simulated database failure does not return 404.
+- [x] The extra work per request is at most one small database read, and it is shared with the page where possible.
 
 **Testing:** HTTP status tests for every case, including the database failure, against the production build (`next start`): the development server can answer differently.
 
 ## JZ-004: Editable joke titles and addresses
 
-**Priority:** P1 · **Status:** TODO
+**Priority:** P1 · **Status:** READY
 
 **Goal:** Every joke has a readable title and address that the administrator controls.
 
@@ -145,7 +145,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - [ ] A queued joke's address can be changed; a duplicate shows a clear message; a published joke's address cannot be changed, including by a forged form.
 - [ ] An accepted suggestion never publishes with an id as its title or address.
 - [ ] The migration reruns safely and keeps votes, dates and revisions.
-- [ ] The site works before the migration is applied.
+- [ ] The site works before the migration is applied, and the migration applies with or without `202612130001_reader.sql`, which production does not have yet.
 
 **Testing:** PGlite first run and rerun; function tests for address rules; HTTP test for metadata.
 
@@ -316,6 +316,7 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - Add real last-modified dates to joke entries in the sitemap.
 - Redirect `jokezap.vercel.app` pages to `jokezap.com` permanently. Leave preview deployments, API and webhook addresses alone.
 - Cap nothing silently: split the sitemap correctly past 1,000 collections.
+- Give the 404 page its own title; it now uses the site's default one.
 - Document the Search Console steps.
 
 **Boundaries:** Sitemaps, canonical links and the host redirect. No new landing pages.
@@ -415,6 +416,8 @@ Not planned yet: a publication date for a single joke, which waits for evidence 
 - Measure database calls and response time for home, joke and topic pages first. Each page currently makes several uncached reads, including one count per topic. Record how much time is spent waiting for the database, and whether the function region is close to it.
 - Cache public reads with the framework's cache and refresh them when content changes, including jokes published by the database schedule.
 - Replace per-topic counts with one query.
+- Skip the status check in `proxy.ts` when the browser only prefetches a link. Today the links on home add four database calls to each view.
+- Share or cache the status check so it does not delay the first byte of joke and topic pages.
 - Keep votes and personal data out of shared caches.
 - Stop the footer from jumping while the page content streams in. Today it is drawn first and then pushed down.
 
