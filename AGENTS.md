@@ -30,15 +30,14 @@ Never report a check as passed unless you ran it.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm lint
-pnpm exec tsc --noEmit
-pnpm build
-pnpm test:queue && pnpm test:feed && pnpm test:modules && pnpm test:reader
+pnpm check
 ```
 
-- Build before the HTTP tests: they start the built app against a mock database.
-- Build without `NEXT_PUBLIC_*` variables set. Next.js inlines them at build time and the mocks then stop working.
+- `pnpm check` runs lint, type check, build and all tests. GitHub runs the same command on every pull request as **Code checks**; it must be green.
+- The existing HTTP tests start the development server against a mock database. Test status codes, caching and headers against the production build (`next start`) as well, because they can differ.
+- Build without `NEXT_PUBLIC_*` variables set. Next.js inlines them at build time, so mocks stop working with that build.
 - For interface changes, attach screenshots at 360x640 and 1280x800, light and dark, including a first visit with no stored consent.
+- Preview deployments have no privileged database key on purpose. Votes, accounts and the admin do not work there; test them against mocks.
 - Never delete, skip or weaken a test to get a green run.
 
 ## Database safety
